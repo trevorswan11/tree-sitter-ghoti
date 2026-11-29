@@ -206,8 +206,17 @@ module.exports = grammar({
       seq("continue", optional(seq(":", field("label", $.identifier))), ";"),
     return_statement: ($) => seq("return", optional($._value), ";"),
 
+    // `test`, `test "what"`, `test Allocator.free`, or `test Allocator.free "what"`
     test_statement: ($) =>
-      seq("test", optional(field("description", $.string_literal)), field("body", $.block)),
+      seq(
+        "test",
+        optional(field("subject", $.test_subject)),
+        optional(field("description", $.string_literal)),
+        field("body", $.block),
+      ),
+
+    // The identifier a test is about, which may name a member: `Allocator.free`
+    test_subject: ($) => seq($.identifier, repeat(seq(".", $._member_name))),
 
     // `impl I for T { ... }` / `impl T { ... }` / `impl(P: type, ...) [I for] T { ... }`
     // A pure statement, no trailing `;`, like `test { ... }`.
@@ -907,7 +916,7 @@ module.exports = grammar({
       seq(
         "{",
         cfgList($.field_declaration, $.field_cfg_group),
-        repeat(choice($._member, $.member_cfg_group)),
+        repeat(choice($._member, $.member_cfg_group, $.test_statement)),
         "}",
       ),
 
@@ -946,7 +955,7 @@ module.exports = grammar({
         optional(seq(":", field("underlying", $._type))),
         "{",
         cfgList(choice($.enumerator, "_"), $.enumerator_cfg_group),
-        repeat(choice($._member, $.member_cfg_group)),
+        repeat(choice($._member, $.member_cfg_group, $.test_statement)),
         "}",
       ),
 

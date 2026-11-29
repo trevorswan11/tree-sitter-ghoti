@@ -1,0 +1,61 @@
+================================================================================
+A test named by its subject and a description
+================================================================================
+
+test Allocator.free "releases the terminator" { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_statement
+    subject: (test_subject
+      (identifier)
+      (identifier))
+    description: (string_literal)
+    body: (block)))
+
+================================================================================
+A test named by its subject alone
+================================================================================
+
+test free { }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_statement
+    subject: (test_subject
+      (identifier))
+    body: (block)))
+
+================================================================================
+Tests among an aggregate's members
+================================================================================
+
+const S = struct {
+    v: i32,
+    test get "reads" { }
+};
+const E = enum { a, test { } };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))
+      (test_statement
+        subject: (test_subject
+          (identifier))
+        description: (string_literal)
+        body: (block))))
+  (decl_statement
+    name: (identifier)
+    value: (enum_expression
+      (enumerator
+        name: (identifier))
+      (test_statement
+        body: (block)))))

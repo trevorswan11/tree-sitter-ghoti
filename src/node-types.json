@@ -6129,6 +6129,10 @@
         {
           "type": "member_cfg_group",
           "named": true
+        },
+        {
+          "type": "test_statement",
+          "named": true
         }
       ]
     }
@@ -12827,6 +12831,10 @@
         {
           "type": "member_cfg_group",
           "named": true
+        },
+        {
+          "type": "test_statement",
+          "named": true
         }
       ]
     }
@@ -12854,7 +12862,32 @@
             "named": true
           }
         ]
+      },
+      "subject": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "test_subject",
+            "named": true
+          }
+        ]
       }
+    }
+  },
+  {
+    "type": "test_subject",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -13194,6 +13227,10 @@
         },
         {
           "type": "member_cfg_group",
+          "named": true
+        },
+        {
+          "type": "test_statement",
           "named": true
         }
       ]
