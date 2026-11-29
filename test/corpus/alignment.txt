@@ -1,0 +1,26 @@
+================================================================================
+Under-aligned pointers and slices
+================================================================================
+
+const f = fn(p: ^align(1) mut u32, s: []align(4) u8): void {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (pointer_type
+          alignment: (alignment
+            (integer_literal))
+          inner: (primitive_type)))
+      (parameter
+        name: (identifier)
+        type: (array_type
+          alignment: (alignment
+            (integer_literal))
+          inner: (primitive_type)))
+      return_type: (primitive_type)
+      body: (block))))

@@ -318,8 +318,17 @@ module.exports = grammar({
     modified_type: ($) =>
       prec.right(seq(choice(seq("mut", optional("?")), "volatile"), field("inner", $._type))),
 
+    // `^align(n) mut T`: an optional alignment the pointee is only promised
     pointer_type: ($) =>
-      prec.right(seq("^", optional(seq("mut", optional("?"))), field("inner", $._type))),
+      prec.right(
+        seq(
+          "^",
+          optional(field("alignment", $.alignment)),
+          optional(seq("mut", optional("?"))),
+          field("inner", $._type),
+        ),
+      ),
+    alignment: ($) => seq("align", "(", $._expression, ")"),
     reference_type: ($) =>
       prec.right(seq("&", optional(seq("mut", optional("?"))), field("inner", $._type))),
     array_type: ($) =>
@@ -328,6 +337,7 @@ module.exports = grammar({
         field("size", optional($._expression)),
         optional(":0"),
         "]",
+        optional(field("alignment", $.alignment)),
         field("inner", $._type),
       ),
 
