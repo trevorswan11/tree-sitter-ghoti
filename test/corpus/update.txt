@@ -1,0 +1,49 @@
+================================================================================
+Increments and decrements before and after their operand
+================================================================================
+
+const f = fn(): void {
+    i++;
+    --j;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      return_type: (primitive_type)
+      body: (block
+        (expression_statement
+          (update_expression
+            operand: (identifier)))
+        (expression_statement
+          (update_expression
+            operand: (identifier)))))))
+
+================================================================================
+An increment in an index beside infix `++` concatenation
+================================================================================
+
+const f = fn(): void {
+    a[i++] = b ++ c;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      return_type: (primitive_type)
+      body: (block
+        (expression_statement
+          (assignment_expression
+            left: (index_expression
+              array: (identifier)
+              index: (update_expression
+                operand: (identifier)))
+            right: (binary_expression
+              left: (identifier)
+              right: (identifier))))))))

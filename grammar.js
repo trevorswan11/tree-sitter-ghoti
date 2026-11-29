@@ -58,6 +58,14 @@ module.exports = grammar({
     [$.impl_function_type, $._expression],
     [$._type, $.impl_function_type, $._expression],
     [$.parenthesized_expression, $.if_expression],
+    // Postfix `x++` and infix `a ++ b` part at what follows the `++`
+    [$.update_expression, $.binary_expression],
+    [$.comptime_expression, $.update_expression, $.binary_expression],
+    [$.comptime_expression, $.update_expression, $.binary_expression, $._if_branch],
+    [$.update_expression, $.dereference_expression, $.binary_expression],
+    [$.unary_expression, $.update_expression, $.binary_expression],
+    [$.update_expression, $.address_of_expression, $.binary_expression],
+    [$.update_expression, $.reference_expression, $.binary_expression],
     [$._if_branch, $._arm_branch],
     [$.parameter],
   ],
@@ -448,6 +456,7 @@ module.exports = grammar({
         $.initializer_expression,
         $.array_expression,
         $.unary_expression,
+        $.update_expression,
         $.dereference_expression,
         $.reference_expression,
         $.address_of_expression,
@@ -734,6 +743,13 @@ module.exports = grammar({
     unary_expression: ($) =>
       prec(PREC.UNARY, seq(field("operator", choice("!", "~", "-", "-%", "+")), field("operand", $._expression))),
 
+    // `++x` / `--x` and `x++` / `x--`: `x += 1` / `x -= 1`
+    update_expression: ($) =>
+      choice(
+        prec(PREC.UNARY, seq(field("operator", choice("++", "--")), field("operand", $._expression))),
+        prec.left(PREC.CALL, seq(field("operand", $._expression), field("operator", choice("++", "--")))),
+      ),
+
     dereference_expression: ($) => prec(PREC.UNARY, seq("*", field("operand", $._expression))),
     reference_expression: ($) =>
       prec(PREC.UNARY, seq("&", optional(seq("mut", optional("?"))), field("operand", $._expression))),
@@ -753,7 +769,7 @@ module.exports = grammar({
         [PREC.BW_XOR, "^"],
         [PREC.BW_AND, "&"],
         [PREC.SHIFT, choice("<<", ">>", "<<%", "<<|")],
-        [PREC.ADD, choice("+", "-", "+%", "-%", "+|", "-|")],
+        [PREC.ADD, choice("+", "-", "+%", "-%", "+|", "-|", "++")],
         [PREC.MUL, choice("*", "/", "%", "*%", "*|")],
       ];
       // Types compare too (`T == []u8`), including the ones with no expression spelling
