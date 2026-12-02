@@ -30,6 +30,8 @@ module.exports = grammar({
     [$._expression, $.bound_pattern],
     [$._expression, $.variant_pattern],
     [$._expression, $.aggregate_pattern],
+    [$._expression, $.deref_pattern],
+    [$._expression, $._capture_value],
     [$.impl_statement, $.impl_type],
     [$._named_type, $.impl_function_type, $._expression],
     [$._named_type, $.array_expression],
@@ -781,7 +783,8 @@ module.exports = grammar({
         [PREC.BW_XOR, "^"],
         [PREC.BW_AND, "&"],
         [PREC.SHIFT, choice("<<", ">>", "<<%", "<<|")],
-        [PREC.ADD, choice("+", "-", "+%", "-%", "+|", "-|", "++")],
+        // `||` merges error sets, as in `const E = ParseError || enum { missing };`
+        [PREC.ADD, choice("+", "-", "+%", "-%", "+|", "-|", "++", "||")],
         [PREC.MUL, choice("*", "/", "%", "*%", "*|")],
       ];
       // Types compare too (`T == []u8`), including the ones with no expression spelling
@@ -897,9 +900,46 @@ module.exports = grammar({
           optional("move"),
           "fn",
           $._fn_header,
+          optional(field("captures", $.closure_captures)),
           field("body", $.block),
         ),
         prec.dynamic(-1, seq(optional(choice("move", "extern")), "fn", $._fn_header)),
+      ),
+
+    // `|x, mut y, &z, &mut w, n = e|`: how a closure takes each name it lists
+    closure_captures: ($) => seq("|", sepBy1(",", $.closure_capture), optional(","), "|"),
+    closure_capture: ($) =>
+      seq(
+        optional(field("mode", choice("mut", "&", seq("&", "mut")))),
+        field("name", $.identifier),
+        optional(seq("=", field("value", $._capture_value))),
+      ),
+    // A capture's value stops before the `|` that closes the clause
+    _capture_value: ($) =>
+      choice(
+        $.identifier,
+        $.integer_literal,
+        $.float_literal,
+        $.string_literal,
+        $.char_literal,
+        $.boolean_literal,
+        $.dot_expression,
+        $.call_expression,
+        $.index_expression,
+        $.implicit_access_expression,
+        $.initializer_expression,
+        $.array_expression,
+        $.parenthesized_expression,
+        alias($._capture_binary, $.binary_expression),
+      ),
+    _capture_binary: ($) =>
+      prec.left(
+        PREC.ADD,
+        seq(
+          field("left", $._capture_value),
+          field("operator", choice("+", "-", "*", "/", "%", "<<", ">>", "&", "^")),
+          field("right", $._capture_value),
+        ),
       ),
 
     // -------------------------------------------------------------- struct/union/enum
@@ -1141,6 +1181,18 @@ module.exports = grammar({
         $.aggregate_pattern,
         $.capture_pattern,
         $.bound_pattern,
+        $.deref_pattern,
+      ),
+
+    // `&pat` matches through a reference and `^pat` through a pointer, `mut` only reaching a
+    // mutable value: `.{ &.some(|v|), ^mut |w| }`
+    deref_pattern: ($) =>
+      prec.dynamic(
+        2,
+        seq(
+          field("operator", choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
+          field("pattern", choice($.variant_pattern, $.aggregate_pattern, $.capture_pattern, $.deref_pattern, $.underscore, $.implicit_access_expression, $.integer_literal, $.boolean_literal, seq("(", $.range_expression, ")"))),
+        ),
       ),
 
     // `.ok(.some(|v|))`, `Shape.circle(|r|)`

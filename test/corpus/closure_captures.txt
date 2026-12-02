@@ -1,0 +1,91 @@
+================================================================================
+Closure capture clause
+================================================================================
+
+const f = fn(): void {
+    let closer = fn(lhs: i32, rhs: i32): bool |&target, &mut calls, mut n, k| {
+        return lhs < rhs;
+    };
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (decl_statement
+          (identifier)
+          (function_expression
+            (parameter
+              (identifier)
+              (primitive_type))
+            (parameter
+              (identifier)
+              (primitive_type))
+            (primitive_type)
+            (closure_captures
+              (closure_capture
+                (identifier))
+              (closure_capture
+                (identifier))
+              (closure_capture
+                (identifier))
+              (closure_capture
+                (identifier)))
+            (block
+              (return_statement
+                (binary_expression
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+Closure capture clause with values and a move fn
+================================================================================
+
+const f = fn(): void {
+    let add = fn(x: i32): i32 |off = base * 2, mut total = 0,| { return x + off; };
+    let g = move fn(): i32 |&log| { return log; };
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (decl_statement
+          (identifier)
+          (function_expression
+            (parameter
+              (identifier)
+              (primitive_type))
+            (primitive_type)
+            (closure_captures
+              (closure_capture
+                (identifier)
+                (binary_expression
+                  (identifier)
+                  (integer_literal)))
+              (closure_capture
+                (identifier)
+                (integer_literal)))
+            (block
+              (return_statement
+                (binary_expression
+                  (identifier)
+                  (identifier))))))
+        (decl_statement
+          (identifier)
+          (function_expression
+            (primitive_type)
+            (closure_captures
+              (closure_capture
+                (identifier)))
+            (block
+              (return_statement
+                (identifier)))))))))

@@ -66,6 +66,8 @@
 (import_statement alias: (identifier) @type)
 (errdefer_statement capture: (identifier) @variable.parameter)
 (capture (identifier) @variable.parameter)
+(closure_capture name: (identifier) @variable)
+(closure_capture mode: _ @keyword)
 
 ; Types used in position
 (decl_statement type: (identifier) @type)
