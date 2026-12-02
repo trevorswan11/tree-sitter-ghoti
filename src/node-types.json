@@ -10660,6 +10660,10 @@
             "named": true
           },
           {
+            "type": "array_type",
+            "named": true
+          },
+          {
             "type": "asm_expression",
             "named": true
           },
@@ -10717,6 +10721,14 @@
           },
           {
             "type": "dot_expression",
+            "named": true
+          },
+          {
+            "type": "dyn_function_type",
+            "named": true
+          },
+          {
+            "type": "dyn_type",
             "named": true
           },
           {
@@ -10788,11 +10800,19 @@
             "named": true
           },
           {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
             "type": "range_expression",
             "named": true
           },
           {
             "type": "reference_expression",
+            "named": true
+          },
+          {
+            "type": "reference_type",
             "named": true
           },
           {

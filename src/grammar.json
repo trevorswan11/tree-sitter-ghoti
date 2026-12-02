@@ -3338,7 +3338,7 @@
       "type": "IMMEDIATE_TOKEN",
       "content": {
         "type": "PREC",
-        "value": 1,
+        "value": 4,
         "content": {
           "type": "PATTERN",
           "value": "[^\"\\\\\\n]+"
@@ -7908,7 +7908,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_expression"
+                "name": "_value"
               },
               {
                 "type": "SYMBOL",

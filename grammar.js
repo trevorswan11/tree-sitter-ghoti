@@ -602,7 +602,9 @@ module.exports = grammar({
     string_literal: ($) =>
       seq('"', repeat(choice($._string_content, $.escape_sequence)), token.immediate('"')),
 
-    _string_content: (_) => token.immediate(prec(1, /[^"\\\n]+/)),
+    // Outranks the comment tokens, which are extras and so valid here too: lexical precedence
+    // beats match length, so `"//a"` stays a string instead of a comment running to the line's end
+    _string_content: (_) => token.immediate(prec(4, /[^"\\\n]+/)),
 
     // `\n`-style escapes, `\xHH` for one byte, and `\u{H...}` for a Unicode scalar value
     escape_sequence: (_) =>
@@ -1196,7 +1198,8 @@ module.exports = grammar({
             "|",
           ),
         ),
-        field("body", choice($._expression, $._jump_value, alias($._arm_if, $.if_expression))),
+        // A value, so a type expression like `[]T` works as an arm, as in a type-computing match
+        field("body", choice($._value, $._jump_value, alias($._arm_if, $.if_expression))),
       ),
 
     // `.a => if (c) return x,`: an arm's `if` may branch to a jump, which takes no `;` there
