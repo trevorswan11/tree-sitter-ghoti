@@ -106,3 +106,33 @@ const f = fn(g: impl Fn(n: i32): auto, h: &impl Fn(x: []auto): bool, xs: [3]auto
           inner: (primitive_type)))
       return_type: (primitive_type)
       body: (block))))
+
+==================
+Interface requirements
+==================
+
+const Greeter = interface : Named { pub const greet = fn(&self): i32; };
+const C = interface : A + std.cmp.Eq {};
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (interface_expression
+      (interface_requirements
+        (identifier))
+      (interface_method
+        name: (identifier)
+        (self_parameter)
+        return_type: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (interface_expression
+      (interface_requirements
+        (identifier)
+        (dot_expression
+          object: (dot_expression
+            object: (identifier)
+            member: (identifier))
+          member: (identifier))))))

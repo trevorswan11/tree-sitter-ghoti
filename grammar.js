@@ -39,7 +39,6 @@ module.exports = grammar({
     [$._type_if, $.parenthesized_expression, $.if_expression],
     [$._type_if_branch, $._expression],
     [$._type, $._expression],
-    [$._type, $.array_expression],
     [$.expression_statement, $._expression, $._if_branch],
     [$.expression_statement, $._if_branch],
     [$.initializer_expression, $._if_branch],
@@ -58,7 +57,6 @@ module.exports = grammar({
     [$.dyn_type, $._expression],
     [$.dyn_type, $.dyn_function_type, $._expression],
     [$.impl_function_type, $._expression],
-    [$._type, $.impl_function_type, $._expression],
     [$.parenthesized_expression, $.if_expression],
     // Postfix `x++` and infix `a ++ b` part at what follows the `++`
     [$.update_expression, $.binary_expression],
@@ -1030,8 +1028,18 @@ module.exports = grammar({
     // -------------------------------------------------------------- interfaces
 
     // `const W = interface { ... }`: required methods, default methods, associated types,
-    // and associated consts.
-    interface_expression: ($) => seq("interface", "{", repeat($._interface_member), "}"),
+    // and associated consts. `interface : A + B { ... }` requires implementers to implement
+    // `A` and `B` too.
+    interface_expression: ($) =>
+      seq(
+        "interface",
+        optional($.interface_requirements),
+        "{",
+        repeat($._interface_member),
+        "}",
+      ),
+
+    interface_requirements: ($) => seq(":", sepByPlus($._type)),
 
     _interface_member: ($) =>
       choice($.interface_method, $.associated_type, $.associated_const),

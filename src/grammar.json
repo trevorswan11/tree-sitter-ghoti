@@ -6668,6 +6668,18 @@
           "value": "interface"
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "interface_requirements"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "STRING",
           "value": "{"
         },
@@ -6681,6 +6693,40 @@
         {
           "type": "STRING",
           "value": "}"
+        }
+      ]
+    },
+    "interface_requirements": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": ":"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_type"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "+"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_type"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -9185,10 +9231,6 @@
       "_expression"
     ],
     [
-      "_type",
-      "array_expression"
-    ],
-    [
       "expression_statement",
       "_expression",
       "_if_branch"
@@ -9259,11 +9301,6 @@
       "_expression"
     ],
     [
-      "impl_function_type",
-      "_expression"
-    ],
-    [
-      "_type",
       "impl_function_type",
       "_expression"
     ],
