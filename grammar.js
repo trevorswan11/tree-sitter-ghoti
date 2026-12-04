@@ -33,7 +33,6 @@ module.exports = grammar({
     [$._expression, $.deref_pattern],
     [$._expression, $._capture_value],
     [$.impl_statement, $.impl_type],
-    [$._named_type, $.impl_function_type, $._expression],
     [$._named_type, $.array_expression],
     [$._named_type, $._expression],
     [$._type_if, $.parenthesized_expression, $.if_expression],
@@ -44,6 +43,8 @@ module.exports = grammar({
     [$.initializer_expression, $._if_branch],
     [$.extern_modifier, $.struct_expression, $.union_expression],
     [$._expression, $.labeled_expression],
+    // `dyn F()` ahead of a `:` may be a `where` item's subject or a `dyn Fn(): R`
+    [$.dyn_function_type, $.dyn_assoc_bindings],
     [$.labeled_statement, $._expression, $.labeled_expression],
     [$._expression, $.expression_statement],
     [$.modified_type, $.pointer_type],
@@ -55,7 +56,6 @@ module.exports = grammar({
     [$.cfg_statement],
     [$.function_expression],
     [$.dyn_type, $._expression],
-    [$.dyn_type, $.dyn_function_type, $._expression],
     [$.impl_function_type, $._expression],
     [$.parenthesized_expression, $.if_expression],
     // Postfix `x++` and infix `a ++ b` part at what follows the `++`
@@ -234,7 +234,31 @@ module.exports = grammar({
         optional($.impl_parameters),
         field("type", $._type),
         optional(seq("for", field("target", $._type))),
+        optional(field("where", $.where_clause)),
         field("body", $.impl_body),
+      ),
+
+    // `where T: A + B, (condition)`: an interface list a type must implement, or a
+    // compile-time `bool`, on a generic function or an impl
+    where_clause: ($) => seq("where", sepBy1(",", $.where_item)),
+
+    // A type a bound can name: a parameter, a type built from one, or `@TypeOf(x)`
+    _where_subject: ($) =>
+      choice(
+        $.pointer_type,
+        $.reference_type,
+        $.array_type,
+        $.primitive_type,
+        $.dot_expression,
+        $.call_expression,
+        $.builtin_call_expression,
+        prec(1, $.identifier),
+      ),
+
+    where_item: ($) =>
+      choice(
+        seq(field("subject", $._where_subject), ":", sepByPlus(field("interface", $._type))),
+        prec(2, seq("(", field("condition", $._expression), ")")),
       ),
 
     impl_parameters: ($) => seq("(", sepBy(",", $.impl_parameter), optional(","), ")"),
@@ -287,7 +311,8 @@ module.exports = grammar({
         $.impl_function_type,
         $.impl_type,
         $.primitive_type,
-        $.identifier,
+        // In a type position `T:` continues a `where` item, never a label
+        prec(1, $.identifier),
         $.dot_expression, // e.g. std.ArrayList, std.os.Errno
         $.call_expression, // e.g. std.ArrayList(u8)
         $.struct_expression,
@@ -343,11 +368,15 @@ module.exports = grammar({
 
     // `dyn I` / `dyn mod.I` / `dyn I(Assoc = T, ...)`; wrapped as `&dyn I` / `^dyn I` via
     // reference/pointer types since `dyn` sits where a type normally would.
+    // Ahead of a `:`, `dyn I` ends a `where` item's type rather than starting a label
     dyn_type: ($) =>
-      seq(
-        "dyn",
-        field("interface", choice($.identifier, $.dot_expression)),
-        optional($.dyn_assoc_bindings),
+      prec(
+        1,
+        seq(
+          "dyn",
+          field("interface", choice($.identifier, $.dot_expression)),
+          optional($.dyn_assoc_bindings),
+        ),
       ),
 
     // `dyn Fn(n: i32): R` is sugar for the erased `fn(n: i32): R`; `Fn` stays a plain identifier so
@@ -898,6 +927,7 @@ module.exports = grammar({
           optional("move"),
           "fn",
           $._fn_header,
+          optional(field("where", $.where_clause)),
           optional(field("captures", $.closure_captures)),
           field("body", $.block),
         ),

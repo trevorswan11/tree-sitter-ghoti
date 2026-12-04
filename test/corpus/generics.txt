@@ -136,3 +136,62 @@ const C = interface : A + std.cmp.Eq {};
             object: (identifier)
             member: (identifier))
           member: (identifier))))))
+
+==================
+Where clauses on functions and impls
+==================
+
+const f = fn(comptime T: type, x: auto): T where T: A + std.cmp.Eq, @TypeOf(x): B, (true) |y| { return y; };
+impl(T: type) Eq for Box(T) where T: Eq {}
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (identifier)
+      where: (where_clause
+        (where_item
+          subject: (identifier)
+          interface: (identifier)
+          interface: (dot_expression
+            object: (dot_expression
+              object: (identifier)
+              member: (identifier))
+            member: (identifier)))
+        (where_item
+          subject: (builtin_call_expression
+            function: (builtin_identifier)
+            (arguments
+              (identifier)))
+          interface: (identifier))
+        (where_item
+          condition: (boolean_literal)))
+      captures: (closure_captures
+        (closure_capture
+          name: (identifier)))
+      body: (block
+        (return_statement
+          (identifier)))))
+  (impl_statement
+    (impl_parameters
+      (impl_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    type: (identifier)
+    target: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (identifier)))
+    where: (where_clause
+      (where_item
+        subject: (identifier)
+        interface: (identifier)))
+    body: (impl_body)))
