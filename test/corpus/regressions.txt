@@ -1,0 +1,175 @@
+================================================================================
+Dotted and called return types before a body
+================================================================================
+
+pub const main = fn(args: [][:0]u8): std.Result(void, std.fmt.Error) {
+    return std.io.println("Hello, world!");
+};
+const f = fn(): a.T { return x; };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (array_type
+          (array_type
+            (primitive_type))))
+      (call_expression
+        (dot_expression
+          (identifier)
+          (identifier))
+        (arguments
+          (primitive_type)
+          (dot_expression
+            (dot_expression
+              (identifier)
+              (identifier))
+            (identifier))))
+      (block
+        (return_statement
+          (call_expression
+            (dot_expression
+              (dot_expression
+                (identifier)
+                (identifier))
+              (identifier))
+            (arguments
+              (string_literal)))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (dot_expression
+        (identifier)
+        (identifier))
+      (block
+        (return_statement
+          (identifier))))))
+
+================================================================================
+let-else with a bare jump
+================================================================================
+
+const f = fn(): void {
+    let .some(|idx|) = g() else return;
+    let .some(|h|) = g() else return 0;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (decl_statement
+          (variant_pattern
+            (implicit_access_expression
+              (identifier))
+            (capture_pattern
+              (capture
+                (identifier))))
+          (call_expression
+            (identifier)
+            (arguments))
+          (return_statement))
+        (decl_statement
+          (variant_pattern
+            (implicit_access_expression
+              (identifier))
+            (capture_pattern
+              (capture
+                (identifier))))
+          (call_expression
+            (identifier)
+            (arguments))
+          (return_statement
+            (integer_literal)))))))
+
+================================================================================
+Labeled for-else as a value
+================================================================================
+
+const f = fn(): bool {
+    return blk: for (xs) |x| {
+        if (x) break :blk true;
+    } else false;
+};
+const g = fn(): void {
+    while (true) : (i += 1) { a; } else return b;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (return_statement
+          (labeled_expression
+            (identifier)
+            (for_expression
+              (identifier)
+              (capture
+                (identifier))
+              (block
+                (expression_statement
+                  (if_expression
+                    (identifier)
+                    (break_statement
+                      (identifier)
+                      (boolean_literal)))))
+              (boolean_literal)))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (expression_statement
+          (while_expression
+            (boolean_literal)
+            (assignment_expression
+              (identifier)
+              (integer_literal))
+            (block
+              (expression_statement
+                (identifier)))
+            (return_statement
+              (identifier))))))))
+
+================================================================================
+Typed self parameter
+================================================================================
+
+const Rng = struct {
+    state: u64,
+    pub const next = fn(self: ^mut Rng): u64 { return self.state; };
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (struct_expression
+      (field_declaration
+        (identifier)
+        (primitive_type))
+      (decl_statement
+        (identifier)
+        (function_expression
+          (self_parameter
+            (pointer_type
+              (identifier)))
+          (primitive_type)
+          (block
+            (return_statement
+              (dot_expression
+                (identifier)
+                (identifier)))))))))

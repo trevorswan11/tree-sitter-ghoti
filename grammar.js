@@ -35,6 +35,10 @@ module.exports = grammar({
     [$.impl_statement, $.impl_type],
     [$._named_type, $.array_expression],
     [$._named_type, $._expression],
+    // In a type position `T:` continues a `where` item, never a label; kept dynamic so `T.x`/`T(x)` stay reachable
+    [$._named_type, $.labeled_expression],
+    [$._named_type, $.impl_function_type, $._expression],
+    [$.labeled_statement, $._named_type, $.labeled_expression],
     [$._type_if, $.parenthesized_expression, $.if_expression],
     [$._type_if_branch, $._expression],
     [$._type, $._expression],
@@ -68,6 +72,9 @@ module.exports = grammar({
     [$.update_expression, $.reference_expression, $.binary_expression],
     [$._if_branch, $._arm_branch],
     [$.parameter],
+    [$.return_statement, $._return_value],
+    [$.continue_statement, $._continue_value],
+    [$.break_statement, $._break_value],
   ],
 
   rules: {
@@ -161,8 +168,9 @@ module.exports = grammar({
         field("name", choice($.identifier, $.variant_pattern, $.aggregate_pattern)),
         optional(seq(":", field("type", $._type))),
         optional(seq("=", field("value", $._value))),
-        // `let .ok(|v|) = r else { return; };`
-        optional(seq("else", field("alternate", $._if_branch))),
+        // `let .ok(|v|) = r else { return; };` / `let .some = x else return 0;`: a bare jump
+        // leaves the `;` to the declaration
+        optional(seq("else", field("alternate", choice($._if_branch, $._jump_value)))),
         ";",
       ),
 
@@ -312,7 +320,7 @@ module.exports = grammar({
         $.impl_type,
         $.primitive_type,
         // In a type position `T:` continues a `where` item, never a label
-        prec(1, $.identifier),
+        prec.dynamic(1, $.identifier),
         $.dot_expression, // e.g. std.ArrayList, std.os.Errno
         $.call_expression, // e.g. std.ArrayList(u8)
         $.struct_expression,
@@ -881,8 +889,12 @@ module.exports = grammar({
 
     // -------------------------------------------------------------- functions
 
+    // `self`, `&mut self`, ... or with its type spelled out: `self: ^mut Rng`
     self_parameter: ($) =>
-      seq(optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice("self", "this")),
+      choice(
+        seq(optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice("self", "this")),
+        seq(choice("self", "this"), ":", field("type", $._type)),
+      ),
 
     // `x: T`, an untyped pack `rest...`, a bound pack `rest: impl I...`, `comptime n: T`, or a
     // defaulted `x: T = value`.
@@ -1346,7 +1358,8 @@ module.exports = grammar({
           ")",
           optional(seq("|", sepBy(",", $.capture), optional(","), "|")),
           field("body", $.block),
-          optional(seq("else", field("alternate", $._statement_body))),
+          // In value position the alternate is a bare expression: `blk: for (xs) |x| { ... } else v;`
+          optional(seq("else", field("alternate", $._if_branch))),
         ),
       ),
 
@@ -1365,7 +1378,7 @@ module.exports = grammar({
             seq(
               "else",
               optional(seq("|", field("residual", $.capture), "|")),
-              field("alternate", $._statement_body),
+              field("alternate", $._if_branch),
             ),
           ),
         ),
