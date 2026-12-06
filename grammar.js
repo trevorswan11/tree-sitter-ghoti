@@ -429,7 +429,7 @@ module.exports = grammar({
     callconv: ($) => seq("callconv", "(", field("convention", $.calling_convention), ")"),
 
     calling_convention: (_) =>
-      seq(".", choice("c", "sysv", "win64", "stdcall", "fastcall", "aapcs", "winapi")),
+      seq(".", choice("auto", "c", "sysv", "win64", "stdcall", "fastcall", "aapcs", "winapi")),
 
     // Every non-variadic parameter must be named (`fn(x: i32, done: ^bool): void`), not bare
     // types; the return type is mandatory. `extern fn` is the thin, C-ABI code pointer.

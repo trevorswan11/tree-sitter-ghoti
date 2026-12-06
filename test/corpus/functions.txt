@@ -27,6 +27,39 @@ let mut cb: extern fn(a: i32): i32 = undefined;
     value: (undefined_literal)))
 
 ==================
+callconv(.auto) names ghoti's own convention
+==================
+
+const own = fn(a: i32) callconv(.auto): i32 { return a; };
+let mut thin: extern fn(a: i32) callconv(.auto): i32 = own;
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (callconv
+        convention: (calling_convention))
+      return_type: (primitive_type)
+      body: (block
+        (return_statement
+          (identifier)))))
+  (decl_statement
+    name: (identifier)
+    type: (function_type
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      (callconv
+        convention: (calling_convention))
+      return_type: (primitive_type))
+    value: (identifier)))
+
+==================
 fn types under reference and pointer modifiers
 ==================
 

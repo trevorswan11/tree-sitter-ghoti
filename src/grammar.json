@@ -2396,6 +2396,10 @@
           "members": [
             {
               "type": "STRING",
+              "value": "auto"
+            },
+            {
+              "type": "STRING",
               "value": "c"
             },
             {
