@@ -173,3 +173,37 @@ const Rng = struct {
               (dot_expression
                 (identifier)
                 (identifier)))))))))
+
+==================
+A string left open ends on its line
+:error
+==================
+
+const a = "open;
+const b = "closed";
+
+---
+
+==================
+A string does not continue past a line break
+:error
+==================
+
+const a = "first
+second";
+
+---
+
+==================
+A string holds a line break as an escape
+==================
+
+const a = "first\nsecond";
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (string_literal
+      (escape_sequence))))
