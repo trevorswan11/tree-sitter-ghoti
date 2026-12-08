@@ -400,3 +400,42 @@ const E = ParseError || enum { missing };
       (enum_expression
         (enumerator
           (identifier))))))
+
+==================
+packed aggregates name their backing integer
+==================
+
+const S = packed struct(u8) { a: u3, b: u5 };
+const I = packed struct(Word) { a: u16 };
+const U = packed union(u16) { a: u16, b: u8 };
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression
+      backing: (primitive_type)
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression
+      backing: (identifier)
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (union_expression
+      tag: (primitive_type)
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type)))))

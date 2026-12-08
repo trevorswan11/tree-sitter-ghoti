@@ -1030,9 +1030,17 @@ module.exports = grammar({
 
     _aggregate_modifiers: ($) => repeat1(choice("extern", "packed")),
 
-    struct_expression: ($) => seq(optional($._aggregate_modifiers), "struct", $._struct_body),
+    // `packed struct(u8)` names its backing integer
+    struct_expression: ($) =>
+      seq(
+        optional($._aggregate_modifiers),
+        "struct",
+        optional(seq("(", field("backing", $._type), ")")),
+        $._struct_body,
+      ),
 
-    // `union(enum)` / `union(MyEnum)` / `union(void)` name the tag; `extern` and `packed` have none
+    // `union(enum)` / `union(MyEnum)` / `union(void)` name the tag; `extern` has none, and
+    // `packed union(u8)` names its backing integer in the same place
     union_expression: ($) =>
       seq(
         optional($._aggregate_modifiers),
