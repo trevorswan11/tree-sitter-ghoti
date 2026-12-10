@@ -1,0 +1,42 @@
+================================================================================
+with expressions, chained, under a member access, and with as a name
+================================================================================
+
+const q = p with .{ .x = 3 } with .{ .y = 4 };
+const r = -p with .{ .x = 1 }.len();
+const with = a.with;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (with_expression
+      base: (with_expression
+        base: (identifier)
+        overrides: (initializer_expression
+          (field_initializer
+            name: (identifier)
+            value: (integer_literal))))
+      overrides: (initializer_expression
+        (field_initializer
+          name: (identifier)
+          value: (integer_literal)))))
+  (decl_statement
+    name: (identifier)
+    value: (unary_expression
+      operand: (call_expression
+        function: (dot_expression
+          object: (with_expression
+            base: (identifier)
+            overrides: (initializer_expression
+              (field_initializer
+                name: (identifier)
+                value: (integer_literal))))
+          member: (identifier))
+        arguments: (arguments))))
+  (decl_statement
+    name: (identifier)
+    value: (dot_expression
+      object: (identifier)
+      member: (identifier))))

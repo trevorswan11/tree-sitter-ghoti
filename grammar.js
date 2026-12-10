@@ -511,6 +511,7 @@ module.exports = grammar({
         $.assignment_expression,
         $.range_expression,
         $.unwrap_expression,
+        $.with_expression,
         $.function_expression,
         $.struct_expression,
         $.union_expression,
@@ -808,6 +809,20 @@ module.exports = grammar({
     // Postfix `?` / `!` unwrap operators for `Result` / `Optional`.
     unwrap_expression: ($) =>
       prec.left(PREC.CALL, seq(field("operand", $._expression), field("operator", choice("?", "!")))),
+
+    // `p with .{ .x = 3 }`: a copy of `p` with fields replaced, as tight as a call. `with` is a
+    // name everywhere else
+    with_expression: ($) =>
+      prec.left(
+        PREC.CALL,
+        seq(
+          field("base", $._expression),
+          "with",
+          field("overrides", alias($._with_overrides, $.initializer_expression)),
+        ),
+      ),
+
+    _with_overrides: ($) => seq(".", "{", sepBy(",", $._initializer_item), optional(","), "}"),
 
     binary_expression: ($) => {
       const table = [
