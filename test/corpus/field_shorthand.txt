@@ -1,0 +1,54 @@
+================================================================================
+Field shorthand in struct patterns
+================================================================================
+
+const f = fn(): void {
+    let .{ .|size|, .|&mut ctrl|, .other = .some(|c|) } = self;
+    for (ps) |.{ .|x| }| {}
+    match (s) {
+        .at(.{ .|y| }) => y,
+    }
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      return_type: (primitive_type)
+      body: (block
+        (decl_statement
+          name: (aggregate_pattern
+            (field_shorthand_pattern
+              name: (identifier))
+            (field_shorthand_pattern
+              name: (identifier))
+            (field_pattern
+              name: (identifier)
+              value: (variant_pattern
+                variant: (implicit_access_expression
+                  member: (identifier))
+                payload: (capture_pattern
+                  (capture
+                    (identifier))))))
+          value: (identifier))
+        (expression_statement
+          (for_expression
+            (identifier)
+            (capture
+              (aggregate_pattern
+                (field_shorthand_pattern
+                  name: (identifier))))
+            body: (block)))
+        (expression_statement
+          (match_expression
+            matcher: (identifier)
+            (match_arm
+              pattern: (variant_pattern
+                variant: (implicit_access_expression
+                  member: (identifier))
+                payload: (aggregate_pattern
+                  (field_shorthand_pattern
+                    name: (identifier))))
+              body: (identifier))))))))

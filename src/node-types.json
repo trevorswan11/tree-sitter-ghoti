@@ -255,6 +255,10 @@
           "named": true
         },
         {
+          "type": "field_shorthand_pattern",
+          "named": true
+        },
+        {
           "type": "float_literal",
           "named": true
         },
@@ -7836,6 +7840,44 @@
           },
           {
             "type": "variant_pattern",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "field_shorthand_pattern",
+    "named": true,
+    "fields": {
+      "modifier": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "&",
+            "named": false
+          },
+          {
+            "type": "?",
+            "named": false
+          },
+          {
+            "type": "^",
+            "named": false
+          },
+          {
+            "type": "mut",
+            "named": false
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
             "named": true
           }
         ]

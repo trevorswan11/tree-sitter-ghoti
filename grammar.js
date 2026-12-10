@@ -1273,7 +1273,7 @@ module.exports = grammar({
         seq(
           choice(".", field("type", choice($.identifier, $.dot_expression))),
           "{",
-          sepBy(",", choice($.field_pattern, $._pattern)),
+          sepBy(",", choice($.field_pattern, $.field_shorthand_pattern, $._pattern)),
           optional(","),
           "}",
         ),
@@ -1281,6 +1281,19 @@ module.exports = grammar({
 
     field_pattern: ($) =>
       prec(PREC.FIELD + 1, seq(".", field("name", $._member_name), "=", field("value", $._pattern))),
+
+    // `.|size|` is `.size = |size|`, the capture's modifier included: `.|&mut size|`
+    field_shorthand_pattern: ($) =>
+      prec(
+        PREC.FIELD + 1,
+        seq(
+          ".",
+          "|",
+          optional(field("modifier", choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?"))))),
+          field("name", $.identifier),
+          "|",
+        ),
+      ),
 
     capture_pattern: ($) => seq("|", $.capture, "|"),
 
