@@ -911,8 +911,8 @@ module.exports = grammar({
         seq(choice("self", "this"), ":", field("type", $._type)),
       ),
 
-    // `x: T`, an untyped pack `rest...`, a bound pack `rest: impl I...`, `comptime n: T`, or a
-    // defaulted `x: T = value`.
+    // `x: T`, an untyped pack `rest...`, a typed pack `r: T...` or `comptime Ts: type...`, a bound
+    // pack `rest: impl I...`, `comptime n: T`, or a defaulted `x: T = value`.
     parameter: ($) =>
       seq(
         optional("comptime"),

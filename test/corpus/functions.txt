@@ -310,3 +310,30 @@ const f = fn(a: i32, b: i32 = a * 2, comptime T: type = i32): i32 {
           (binary_expression
             left: (identifier)
             right: (identifier)))))))
+
+==================
+typed parameter packs
+==================
+
+const sum = fn(r: i64...): i64 {};
+const count = fn(comptime Ts: type...): usize {};
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (primitive_type)
+      body: (block)))
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (primitive_type)
+      body: (block))))
