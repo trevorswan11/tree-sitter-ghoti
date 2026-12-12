@@ -9605,6 +9605,16 @@
           }
         ]
       },
+      "pack": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "...",
+            "named": false
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": true,
@@ -15388,6 +15398,16 @@
           {
             "type": "union_expression",
             "named": true
+          }
+        ]
+      },
+      "pack": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "...",
+            "named": false
           }
         ]
       },

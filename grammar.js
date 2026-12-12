@@ -265,14 +265,27 @@ module.exports = grammar({
 
     where_item: ($) =>
       choice(
-        seq(field("subject", $._where_subject), ":", sepByPlus(field("interface", $._type))),
+        // `Ts...: I` bounds every element of a pack
+        seq(
+          field("subject", $._where_subject),
+          optional(field("pack", "...")),
+          ":",
+          sepByPlus(field("interface", $._type)),
+        ),
         prec(2, seq("(", field("condition", $._expression), ")")),
       ),
 
     impl_parameters: ($) => seq("(", sepBy(",", $.impl_parameter), optional(","), ")"),
 
+    // `T: type`, or `Ts: type...` as the last, a pack its target spreads
     impl_parameter: ($) =>
-      seq(optional("comptime"), field("name", $.identifier), ":", field("type", $._type)),
+      seq(
+        optional("comptime"),
+        field("name", $.identifier),
+        ":",
+        field("type", $._type),
+        optional(field("pack", "...")),
+      ),
 
     impl_body: ($) => seq("{", repeat($._member), "}"),
 

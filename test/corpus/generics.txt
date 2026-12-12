@@ -195,3 +195,43 @@ impl(T: type) Eq for Box(T) where T: Eq {}
         subject: (identifier)
         interface: (identifier)))
     body: (impl_body)))
+
+==================
+variadic impls
+==================
+
+impl(Ts: type...) Eq for Many(Ts...) where Ts...: Eq {}
+impl(Ts: type...) Eq for Many(u8, Ts...) {}
+
+---
+
+(source_file
+  (impl_statement
+    (impl_parameters
+      (impl_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    type: (identifier)
+    target: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (pack_expansion
+          value: (identifier))))
+    where: (where_clause
+      (where_item
+        subject: (identifier)
+        interface: (identifier)))
+    body: (impl_body))
+  (impl_statement
+    (impl_parameters
+      (impl_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    type: (identifier)
+    target: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (primitive_type)
+        (pack_expansion
+          value: (identifier))))
+    body: (impl_body)))
