@@ -209,7 +209,7 @@ module.exports = grammar({
         optional(
           seq(
             "|",
-            optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
+            optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
             field("capture", choice($.identifier, "_")),
             "|",
           ),
@@ -929,7 +929,7 @@ module.exports = grammar({
     // `self`, `&mut self`, ... or with its type spelled out: `self: ^mut Rng`
     self_parameter: ($) =>
       choice(
-        seq(optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice("self", "this")),
+        seq(optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice("self", "this")),
         seq(choice("self", "this"), ":", field("type", $._type)),
       ),
 
@@ -1332,14 +1332,14 @@ module.exports = grammar({
     field_pattern: ($) =>
       prec(PREC.FIELD + 1, seq(".", field("name", $._member_name), "=", field("value", $._pattern))),
 
-    // `.|size|` is `.size = |size|`, the capture's modifier included: `.|&mut size|`
+    // `.|size|` is `.size = |size|`, the capture's modifier included: `.|&mut size|`, `.|mut size|`
     field_shorthand_pattern: ($) =>
       prec(
         PREC.FIELD + 1,
         seq(
           ".",
           "|",
-          optional(field("modifier", choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?"))))),
+          optional(field("modifier", choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?"))))),
           field("name", $.identifier),
           "|",
         ),
@@ -1366,7 +1366,7 @@ module.exports = grammar({
         optional(
           seq(
             "|",
-            optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
+            optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
             field("capture", choice($.identifier, "_")),
             "|",
           ),
@@ -1412,7 +1412,7 @@ module.exports = grammar({
 
     capture: ($) =>
       choice(
-        seq(optional(choice("&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice($.identifier, "_")),
+        seq(optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice($.identifier, "_")),
         // `for (points) |.{ .x = |x| }| { ... }`
         $.variant_pattern,
         $.aggregate_pattern,

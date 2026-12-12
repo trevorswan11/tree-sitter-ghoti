@@ -1,0 +1,82 @@
+==================
+mut captures copy the value they bind
+==================
+
+const f = fn(): void {
+    let .{ |mut a|, .|mut x|, .y = |mut y| } = t;
+    if (res) |mut v| {} else |mut e| {}
+    while (it.next()) |mut item| {}
+    for (xs, 0..) |mut x, i| {}
+    match (o) {
+        .some(|mut v|) => v,
+        _ => |mut w| w,
+    }
+};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (block
+        (decl_statement
+          (aggregate_pattern
+            (capture_pattern
+              (capture
+                (identifier)))
+            (field_shorthand_pattern
+              (identifier))
+            (field_pattern
+              (identifier)
+              (capture_pattern
+                (capture
+                  (identifier)))))
+          (identifier))
+        (expression_statement
+          (if_expression
+            (identifier)
+            (capture
+              (identifier))
+            (expression_statement
+              (block))
+            (capture
+              (identifier))
+            (expression_statement
+              (block))))
+        (expression_statement
+          (while_expression
+            (call_expression
+              (dot_expression
+                (identifier)
+                (identifier))
+              (arguments))
+            (capture
+              (identifier))
+            (block)))
+        (expression_statement
+          (for_expression
+            (identifier)
+            (range_expression
+              (integer_literal))
+            (capture
+              (identifier))
+            (capture
+              (identifier))
+            (block)))
+        (expression_statement
+          (match_expression
+            (identifier)
+            (match_arm
+              (variant_pattern
+                (implicit_access_expression
+                  (identifier))
+                (capture_pattern
+                  (capture
+                    (identifier))))
+              (identifier))
+            (match_arm
+              (underscore)
+              (identifier)
+              (identifier))))))))

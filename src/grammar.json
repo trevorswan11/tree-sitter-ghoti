@@ -844,6 +844,10 @@
                       "members": [
                         {
                           "type": "STRING",
+                          "value": "mut"
+                        },
+                        {
+                          "type": "STRING",
                           "value": "&"
                         },
                         {
@@ -5482,6 +5486,10 @@
                   "members": [
                     {
                       "type": "STRING",
+                      "value": "mut"
+                    },
+                    {
+                      "type": "STRING",
                       "value": "&"
                     },
                     {
@@ -8680,6 +8688,10 @@
                   "members": [
                     {
                       "type": "STRING",
+                      "value": "mut"
+                    },
+                    {
+                      "type": "STRING",
                       "value": "&"
                     },
                     {
@@ -8907,6 +8919,10 @@
                     {
                       "type": "CHOICE",
                       "members": [
+                        {
+                          "type": "STRING",
+                          "value": "mut"
+                        },
                         {
                           "type": "STRING",
                           "value": "&"
@@ -9272,6 +9288,10 @@
                 {
                   "type": "CHOICE",
                   "members": [
+                    {
+                      "type": "STRING",
+                      "value": "mut"
+                    },
                     {
                       "type": "STRING",
                       "value": "&"
