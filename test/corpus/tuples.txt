@@ -1,0 +1,119 @@
+================================================================================
+tuple types, nested, extern and with a trailing comma
+================================================================================
+
+const T = struct { i32, []u8 };
+const U = extern struct { i32, struct { bool }, };
+const f = fn(a: u32): struct { u32, List(u8) } { return .{ a, b }; };
+let mut t: struct { Point, ^Node } = undefined;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (tuple_type
+      element: (primitive_type)
+      element: (array_type
+        inner: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (tuple_type
+      element: (primitive_type)
+      element: (tuple_type
+        element: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (tuple_type
+        element: (primitive_type)
+        element: (call_expression
+          function: (identifier)
+          arguments: (arguments
+            (primitive_type))))
+      body: (block
+        (return_statement
+          (initializer_expression
+            (identifier)
+            (identifier))))))
+  (decl_statement
+    name: (identifier)
+    type: (tuple_type
+      element: (identifier)
+      element: (pointer_type
+        inner: (identifier)))
+    value: (undefined_literal)))
+
+================================================================================
+a named or empty struct body is not a tuple
+================================================================================
+
+const S = struct { a: i32 };
+const E = struct {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))))
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression)))
+
+================================================================================
+tuple element indices, chained and beside ranges
+================================================================================
+
+const x = t.0.1 + s.items[t.2].0;
+const r = t.0..t.1;
+t.0 = f(a).10.len;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (binary_expression
+      left: (dot_expression
+        object: (dot_expression
+          object: (identifier)
+          member: (element_index))
+        member: (element_index))
+      right: (dot_expression
+        object: (index_expression
+          array: (dot_expression
+            object: (identifier)
+            member: (identifier))
+          index: (dot_expression
+            object: (identifier)
+            member: (element_index)))
+        member: (element_index))))
+  (decl_statement
+    name: (identifier)
+    value: (range_expression
+      start: (dot_expression
+        object: (identifier)
+        member: (element_index))
+      end: (dot_expression
+        object: (identifier)
+        member: (element_index))))
+  (expression_statement
+    (assignment_expression
+      left: (dot_expression
+        object: (identifier)
+        member: (element_index))
+      right: (dot_expression
+        object: (dot_expression
+          object: (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (identifier)))
+          member: (element_index))
+        member: (identifier)))))

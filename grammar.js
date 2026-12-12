@@ -45,7 +45,7 @@ module.exports = grammar({
     [$.expression_statement, $._expression, $._if_branch],
     [$.expression_statement, $._if_branch],
     [$.initializer_expression, $._if_branch],
-    [$.extern_modifier, $.struct_expression, $.union_expression],
+    [$.extern_modifier, $.struct_expression, $.union_expression, $.tuple_type],
     [$._expression, $.labeled_expression],
     // `dyn F()` ahead of a `:` may be a `where` item's subject or a `dyn Fn(): R`
     [$.dyn_function_type, $.dyn_assoc_bindings],
@@ -337,6 +337,7 @@ module.exports = grammar({
         $.dot_expression, // e.g. std.ArrayList, std.os.Errno
         $.call_expression, // e.g. std.ArrayList(u8)
         $.struct_expression,
+        $.tuple_type,
         $.union_expression,
         $.enum_expression,
         $.interface_expression,
@@ -527,6 +528,7 @@ module.exports = grammar({
         $.with_expression,
         $.function_expression,
         $.struct_expression,
+        $.tuple_type,
         $.union_expression,
         $.enum_expression,
         $.interface_expression,
@@ -780,7 +782,13 @@ module.exports = grammar({
       prec(PREC.CALL, seq(field("array", $._expression), "[", field("index", $._expression), "]")),
 
     dot_expression: ($) =>
-      prec(PREC.FIELD, seq(field("object", $._expression), ".", field("member", $._member_name))),
+      prec(
+        PREC.FIELD,
+        seq(field("object", $._expression), ".", field("member", choice($._member_name, $.element_index))),
+      ),
+
+    // A tuple element's index, `t.0`: plain decimal digits, so `t.0.1` is two accesses
+    element_index: (_) => token(/0|[1-9][0-9]*/),
 
     implicit_access_expression: ($) => prec(PREC.FIELD, seq(".", field("member", $._member_name))),
 
@@ -1065,6 +1073,17 @@ module.exports = grammar({
         "struct",
         optional(seq("(", field("backing", $._type), ")")),
         $._struct_body,
+      ),
+
+    // `struct { T0, T1 }`: a struct body of bare types is a tuple
+    tuple_type: ($) =>
+      seq(
+        optional($._aggregate_modifiers),
+        "struct",
+        "{",
+        sepBy1(",", field("element", $._type)),
+        optional(","),
+        "}",
       ),
 
     // `union(enum)` / `union(MyEnum)` / `union(void)` name the tag; `extern` has none, and
