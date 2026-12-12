@@ -149,3 +149,42 @@ impl(Ts: type...) Count for struct { Ts... } {}
     target: (tuple_type
       element: (identifier))
     body: (impl_body)))
+
+================================================================================
+pack and tuple spreads in a positional literal and a call
+================================================================================
+
+const saved = .{ 0, args..., 9 };
+const types = @Tuple(&.{ Ts... });
+const r = b.f(b.args...);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (initializer_expression
+      (integer_literal)
+      (pack_expansion
+        value: (identifier))
+      (integer_literal)))
+  (decl_statement
+    name: (identifier)
+    value: (builtin_call_expression
+      function: (builtin_identifier)
+      (arguments
+        (reference_expression
+          operand: (initializer_expression
+            (pack_expansion
+              value: (identifier)))))))
+  (decl_statement
+    name: (identifier)
+    value: (call_expression
+      function: (dot_expression
+        object: (identifier)
+        member: (identifier))
+      arguments: (arguments
+        (pack_expansion
+          value: (dot_expression
+            object: (identifier)
+            member: (identifier)))))))

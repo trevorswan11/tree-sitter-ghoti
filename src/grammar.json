@@ -4361,6 +4361,10 @@
         {
           "type": "SYMBOL",
           "name": "_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pack_expansion"
         }
       ]
     },

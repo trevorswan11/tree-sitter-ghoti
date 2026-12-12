@@ -800,8 +800,9 @@ module.exports = grammar({
         seq(field("type", $._expression), "{", sepBy(",", $._initializer_item), optional(","), "}"),
       ),
 
-    // Named `.field = value` or positional `value` (array-style / `Alias{ a, b, c }`) entry.
-    _initializer_item: ($) => choice($.field_initializer, $._expression),
+    // Named `.field = value`, positional `value` (array-style / `Alias{ a, b, c }`), or a spread
+    // `value...` listing each value of a pack or tuple.
+    _initializer_item: ($) => choice($.field_initializer, $._expression, $.pack_expansion),
 
     // Precedence above PREC.FIELD so `.name =` shifts into a field initializer instead of
     // reducing `.name` as a standalone implicit_access_expression first.

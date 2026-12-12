@@ -10981,6 +10981,10 @@
           "named": true
         },
         {
+          "type": "pack_expansion",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
