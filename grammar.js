@@ -1075,13 +1075,15 @@ module.exports = grammar({
         $._struct_body,
       ),
 
-    // `struct { T0, T1 }`: a struct body of bare types is a tuple
+    // `struct { T0, T1 }`: a struct body of bare types is a tuple, whose last element may spread a
+    // pack of types, `struct { H, Ts... }`
     tuple_type: ($) =>
       seq(
         optional($._aggregate_modifiers),
         "struct",
         "{",
         sepBy1(",", field("element", $._type)),
+        optional(field("spread", "...")),
         optional(","),
         "}",
       ),

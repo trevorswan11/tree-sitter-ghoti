@@ -117,3 +117,35 @@ t.0 = f(a).10.len;
               (identifier)))
           member: (element_index))
         member: (identifier)))))
+
+================================================================================
+a tuple whose last element spreads a pack, as an impl target
+================================================================================
+
+const Of = fn(comptime Ts: type...): type { return struct { u8, Ts... }; };
+impl(Ts: type...) Count for struct { Ts... } {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (primitive_type)
+      body: (block
+        (return_statement
+          (tuple_type
+            element: (primitive_type)
+            element: (identifier))))))
+  (impl_statement
+    (impl_parameters
+      (impl_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    type: (identifier)
+    target: (tuple_type
+      element: (identifier))
+    body: (impl_body)))

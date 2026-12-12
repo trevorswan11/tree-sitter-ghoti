@@ -14618,6 +14618,16 @@
             "named": true
           }
         ]
+      },
+      "spread": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "...",
+            "named": false
+          }
+        ]
       }
     }
   },
