@@ -1363,10 +1363,25 @@ module.exports = grammar({
 
     capture_pattern: ($) => seq("|", $.capture, "|"),
 
-    // `.{ .len = 1.. } |raw|`: refine, then bind the whole value
+    // `.{ .len = 1.. } |raw|`, `.v(_) |u|`, `1..8 |n|`: refine, then bind the whole value
     bound_pattern: ($) =>
       seq(
-        field("pattern", choice($.variant_pattern, $.aggregate_pattern, $.range_expression, $.integer_literal)),
+        field(
+          "pattern",
+          choice(
+            $.variant_pattern,
+            $.aggregate_pattern,
+            $.range_expression,
+            $.integer_literal,
+            $.float_literal,
+            $.string_literal,
+            $.char_literal,
+            $.boolean_literal,
+            $.implicit_access_expression,
+            $.dot_expression,
+            $.identifier,
+          ),
+        ),
         "|",
         $.capture,
         "|",
@@ -1379,14 +1394,6 @@ module.exports = grammar({
         optional(","),
         optional(seq("if", field("guard", $._expression))),
         "=>",
-        optional(
-          seq(
-            "|",
-            optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
-            field("capture", choice($.identifier, "_")),
-            "|",
-          ),
-        ),
         // A value, so a type expression like `[]T` works as an arm, as in a type-computing match
         field("body", choice($._value, $._jump_value, alias($._arm_if, $.if_expression))),
       ),

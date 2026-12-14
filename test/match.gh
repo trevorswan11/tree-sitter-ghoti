@@ -6,6 +6,6 @@ pub const main = fn(): i32 {
 
 let mut u = U{ .a = 5 };
 match (u) {
-    .a => |&mut v| { v = v + 10; },
+    .a(|&mut v|) => { v = v + 10; },
     _ => {},
 };

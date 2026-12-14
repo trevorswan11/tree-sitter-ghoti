@@ -101,7 +101,7 @@ match arm if branches to a jump
 
 const f = fn(u: U, w: i32): i32 {
     match (u) {
-        .a => |v| if (v <= w) return match (v) {
+        .a(|v|) => if (v <= w) return match (v) {
             0 => 1,
             _ => 2,
         },
@@ -128,9 +128,12 @@ const f = fn(u: U, w: i32): i32 {
           (match_expression
             (identifier)
             (match_arm
-              (implicit_access_expression
-                (identifier))
-              (identifier)
+              (variant_pattern
+                (implicit_access_expression
+                  (identifier))
+                (capture_pattern
+                  (capture
+                    (identifier))))
               (if_expression
                 (binary_expression
                   (identifier)

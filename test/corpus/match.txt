@@ -10,7 +10,7 @@ pub const main = fn(): i32 {
 
 let mut u = U{ .a = 5 };
 match (u) {
-    .a => |&mut v| { v = v + 10; },
+    .a(|&mut v|) => { v = v + 10; },
     _ => {},
 };
 
@@ -61,9 +61,12 @@ match (u) {
     (match_expression
       matcher: (identifier)
       (match_arm
-        pattern: (implicit_access_expression
-          member: (identifier))
-        capture: (identifier)
+        pattern: (variant_pattern
+          variant: (implicit_access_expression
+            member: (identifier))
+          payload: (capture_pattern
+            (capture
+              (identifier))))
         body: (block
           (expression_statement
             (assignment_expression
