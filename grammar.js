@@ -1070,8 +1070,7 @@ module.exports = grammar({
 
     _aggregate_modifiers: ($) => repeat1(choice("extern", "packed")),
 
-    // `opaque { ... }` declares a type of no size, whose body holds only members. Only a value
-    // spells it, so a `{` after a signature's `opaque` still opens the function's body
+    // `opaque { ... }` declares a sizeless type of members, spelled only as a value
     opaque_expression: ($) =>
       prec.dynamic(
         1,
