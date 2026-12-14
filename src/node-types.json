@@ -17317,6 +17317,10 @@
     "named": false
   },
   {
+    "type": "c_va_list",
+    "named": false
+  },
+  {
     "type": "callconv",
     "named": false
   },

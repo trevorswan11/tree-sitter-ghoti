@@ -2643,6 +2643,10 @@
         },
         {
           "type": "STRING",
+          "value": "c_va_list"
+        },
+        {
+          "type": "STRING",
           "value": "f16"
         },
         {

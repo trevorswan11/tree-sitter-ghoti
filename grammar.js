@@ -477,6 +477,7 @@ module.exports = grammar({
         "c_longlong",
         "c_ulonglong",
         "c_longdouble",
+        "c_va_list",
         "f16",
         "f32",
         "f64",
