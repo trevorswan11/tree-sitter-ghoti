@@ -28,6 +28,7 @@ module.exports = grammar({
     [$._expression, $._pattern],
     [$.initializer_expression, $.aggregate_pattern],
     [$._expression, $.bound_pattern],
+    [$._expression, $._bound_range_end],
     [$._expression, $.variant_pattern],
     [$._expression, $.aggregate_pattern],
     [$._expression, $.deref_pattern],
@@ -1371,7 +1372,7 @@ module.exports = grammar({
           choice(
             $.variant_pattern,
             $.aggregate_pattern,
-            $.range_expression,
+            alias($._bound_range, $.range_expression),
             $.integer_literal,
             $.float_literal,
             $.string_literal,
@@ -1385,6 +1386,27 @@ module.exports = grammar({
         "|",
         $.capture,
         "|",
+      ),
+
+    // A range ahead of a capture, whose bounds stop short of the capture's `|`
+    _bound_range: ($) =>
+      prec.dynamic(
+        3,
+        seq(
+          optional(field("start", $._bound_range_end)),
+          field("operator", choice("..", "..=")),
+          optional(field("end", $._bound_range_end)),
+        ),
+      ),
+    _bound_range_end: ($) =>
+      choice(
+        $.integer_literal,
+        $.float_literal,
+        $.char_literal,
+        $.identifier,
+        $.dot_expression,
+        $.implicit_access_expression,
+        $.unary_expression,
       ),
 
     match_arm: ($) =>

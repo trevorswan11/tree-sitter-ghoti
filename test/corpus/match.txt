@@ -442,3 +442,49 @@ const U = packed union(u16) { a: u16, b: u8 };
       (field_declaration
         name: (identifier)
         type: (primitive_type)))))
+
+==================
+match arm bound patterns capture the whole value
+==================
+
+const f = fn(n: i32): i32 {
+    return match (n) { 8..=16 |g| => g, 1 |a|, 2 |a| => a, |z| => z };
+};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (primitive_type))
+      (primitive_type)
+      (block
+        (return_statement
+          (match_expression
+            (identifier)
+            (match_arm
+              (bound_pattern
+                (range_expression
+                  (integer_literal)
+                  (integer_literal))
+                (capture
+                  (identifier)))
+              (identifier))
+            (match_arm
+              (bound_pattern
+                (integer_literal)
+                (capture
+                  (identifier)))
+              (bound_pattern
+                (integer_literal)
+                (capture
+                  (identifier)))
+              (identifier))
+            (match_arm
+              (capture_pattern
+                (capture
+                  (identifier)))
+              (identifier))))))))
