@@ -132,6 +132,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -446,6 +450,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -665,6 +673,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "pack_expansion",
           "named": true
         },
@@ -880,6 +892,10 @@
         },
         {
           "type": "nullptr_literal",
+          "named": true
+        },
+        {
+          "type": "opaque_expression",
           "named": true
         },
         {
@@ -1175,6 +1191,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -1554,6 +1574,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -1763,6 +1787,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -2035,6 +2063,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -2331,6 +2363,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -2681,6 +2717,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -2986,6 +3026,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -3298,6 +3342,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -3522,6 +3570,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -3784,6 +3836,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -3967,6 +4023,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -4159,6 +4219,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -4496,6 +4560,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -4825,6 +4893,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -5074,6 +5146,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -5424,6 +5500,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -5783,6 +5863,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -5972,6 +6056,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -6174,6 +6262,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -6380,6 +6472,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -6994,6 +7090,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -7348,6 +7448,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -7632,6 +7736,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -7938,6 +8046,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -8325,6 +8437,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -8531,6 +8647,10 @@
         },
         {
           "type": "nullptr_literal",
+          "named": true
+        },
+        {
+          "type": "opaque_expression",
           "named": true
         },
         {
@@ -9069,6 +9189,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -9272,6 +9396,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -9530,6 +9658,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -10412,6 +10544,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -10595,6 +10731,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -10790,6 +10930,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -10978,6 +11122,10 @@
         },
         {
           "type": "nullptr_literal",
+          "named": true
+        },
+        {
+          "type": "opaque_expression",
           "named": true
         },
         {
@@ -11503,6 +11651,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -11730,6 +11882,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -11939,6 +12095,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -12232,6 +12392,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -12467,6 +12631,33 @@
     "fields": {}
   },
   {
+    "type": "opaque_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "decl_statement",
+          "named": true
+        },
+        {
+          "type": "import_statement",
+          "named": true
+        },
+        {
+          "type": "member_cfg_group",
+          "named": true
+        },
+        {
+          "type": "test_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "pack_expansion",
     "named": true,
     "fields": {
@@ -12596,6 +12787,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -12788,6 +12983,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -13097,6 +13296,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -13403,6 +13606,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -13603,6 +13810,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -13792,6 +14003,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -14096,6 +14311,10 @@
         },
         {
           "type": "nullptr_literal",
+          "named": true
+        },
+        {
+          "type": "opaque_expression",
           "named": true
         },
         {
@@ -14768,6 +14987,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -15135,6 +15358,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -15338,6 +15565,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -15677,6 +15908,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -16058,6 +16293,10 @@
             "named": true
           },
           {
+            "type": "opaque_expression",
+            "named": true
+          },
+          {
             "type": "parenthesized_expression",
             "named": true
           },
@@ -16259,6 +16498,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {
@@ -16469,6 +16712,10 @@
           "named": true
         },
         {
+          "type": "opaque_expression",
+          "named": true
+        },
+        {
           "type": "parenthesized_expression",
           "named": true
         },
@@ -16657,6 +16904,10 @@
           },
           {
             "type": "nullptr_literal",
+            "named": true
+          },
+          {
+            "type": "opaque_expression",
             "named": true
           },
           {

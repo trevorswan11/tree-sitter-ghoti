@@ -1,0 +1,52 @@
+================================================================================
+An opaque type with members
+================================================================================
+
+const File = opaque {
+    pub const close = fn(&mut self): void {};
+};
+const Sock = opaque {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (opaque_expression
+      (decl_statement
+        (identifier)
+        (function_expression
+          (self_parameter)
+          (primitive_type)
+          (block)))))
+  (decl_statement
+    (identifier)
+    (opaque_expression)))
+
+================================================================================
+A signature's opaque keeps the body that follows it
+================================================================================
+
+const f = fn(p: ^mut opaque): ^opaque { return p; };
+const Handle = ^mut opaque;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (pointer_type
+          (primitive_type)))
+      (pointer_type
+        (primitive_type))
+      (block
+        (return_statement
+          (identifier)))))
+  (decl_statement
+    (identifier)
+    (pointer_type
+      (modified_type
+        (primitive_type)))))

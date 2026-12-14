@@ -52,6 +52,7 @@ module.exports = grammar({
     [$.labeled_statement, $._expression, $.labeled_expression],
     [$._expression, $.expression_statement],
     [$.modified_type, $.pointer_type],
+    [$.primitive_type, $.opaque_expression],
     [$.modified_type, $.reference_type],
     [$.block, $.asm_expression],
     [$.function_type, $._fn_header],
@@ -528,6 +529,7 @@ module.exports = grammar({
         $.with_expression,
         $.function_expression,
         $.struct_expression,
+        $.opaque_expression,
         $.tuple_type,
         $.union_expression,
         $.enum_expression,
@@ -1066,6 +1068,14 @@ module.exports = grammar({
       ),
 
     _aggregate_modifiers: ($) => repeat1(choice("extern", "packed")),
+
+    // `opaque { ... }` declares a type of no size, whose body holds only members. Only a value
+    // spells it, so a `{` after a signature's `opaque` still opens the function's body
+    opaque_expression: ($) =>
+      prec.dynamic(
+        1,
+        seq("opaque", "{", repeat(choice($._member, $.member_cfg_group, $.test_statement)), "}"),
+      ),
 
     // `packed struct(u8)` names its backing integer
     struct_expression: ($) =>

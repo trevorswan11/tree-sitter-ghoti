@@ -2831,6 +2831,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "opaque_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "tuple_type"
         },
         {
@@ -6650,6 +6654,47 @@
         ]
       }
     },
+    "opaque_expression": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "opaque"
+          },
+          {
+            "type": "STRING",
+            "value": "{"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_member"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "member_cfg_group"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "test_statement"
+                }
+              ]
+            }
+          },
+          {
+            "type": "STRING",
+            "value": "}"
+          }
+        ]
+      }
+    },
     "struct_expression": {
       "type": "SEQ",
       "members": [
@@ -9932,6 +9977,10 @@
     [
       "modified_type",
       "pointer_type"
+    ],
+    [
+      "primitive_type",
+      "opaque_expression"
     ],
     [
       "modified_type",
