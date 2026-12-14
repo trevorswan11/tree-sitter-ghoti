@@ -188,9 +188,11 @@ module.exports = grammar({
         $.dyn_function_type,
       ),
 
-    // `import c "header.h" as name;` reads a C header, the word before the file naming its language
+    // `import c "header.h" as name;` reads a C header, the word before the file naming its language.
+    // `@[link("name")]` before it names the library the header's declarations are linked from
     import_statement: ($) =>
       seq(
+        optional(field("attributes", $.attribute_list)),
         optional("pub"),
         "import",
         choice(

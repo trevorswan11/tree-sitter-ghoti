@@ -27,3 +27,33 @@ import "util.gh" as util;
   (import_statement
     (string_literal)
     (identifier)))
+
+================================================================================
+A C header import that names its library
+================================================================================
+
+@[link("sqlite3")] import c "sqlite3.h" as sqlite;
+@[link("z")]
+pub import c "zlib.h" as z;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (attribute_list
+      (attribute
+        (identifier)
+        (arguments
+          (string_literal))))
+    (identifier)
+    (string_literal)
+    (identifier))
+  (import_statement
+    (attribute_list
+      (attribute
+        (identifier)
+        (arguments
+          (string_literal))))
+    (identifier)
+    (string_literal)
+    (identifier)))
