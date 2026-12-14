@@ -1,0 +1,29 @@
+================================================================================
+A C header import
+================================================================================
+
+import c "sqlite3.h" as sqlite;
+pub import c "api.h" as api;
+import c;
+import c as lib;
+import "util.gh" as util;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (identifier)
+    (string_literal)
+    (identifier))
+  (import_statement
+    (identifier)
+    (string_literal)
+    (identifier))
+  (import_statement
+    (identifier))
+  (import_statement
+    (identifier)
+    (identifier))
+  (import_statement
+    (string_literal)
+    (identifier)))

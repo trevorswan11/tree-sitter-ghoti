@@ -188,11 +188,15 @@ module.exports = grammar({
         $.dyn_function_type,
       ),
 
+    // `import c "header.h" as name;` reads a C header, the word before the file naming its language
     import_statement: ($) =>
       seq(
         optional("pub"),
         "import",
-        field("path", choice($.string_literal, $.identifier)),
+        choice(
+          seq(field("language", $.identifier), field("path", $.string_literal)),
+          field("path", choice($.string_literal, $.identifier)),
+        ),
         optional(seq("as", field("alias", $.identifier))),
         ";",
       ),
