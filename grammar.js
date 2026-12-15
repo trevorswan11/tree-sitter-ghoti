@@ -170,11 +170,15 @@ module.exports = grammar({
         field("name", choice($.identifier, $.variant_pattern, $.aggregate_pattern)),
         optional(seq(":", field("type", $._type))),
         optional(seq("=", field("value", $._value))),
-        // `let .ok(|v|) = r else { return; };` / `let .some = x else return 0;`: a bare jump
-        // leaves the `;` to the declaration
-        optional(seq("else", field("alternate", choice($._if_branch, $._jump_value)))),
-        ";",
+        choice(
+          ";",
+          // `let .ok(|v|) = r else |e| { return e; }`: a block ends the declaration like an `if`
+          prec.right(1, seq($._let_else, field("alternate", $.block), optional(";"))),
+          // `let .some = x else return 0;`: a bare jump leaves the `;` to the declaration
+          seq($._let_else, field("alternate", choice($._if_branch, $._jump_value)), ";"),
+        ),
       ),
+    _let_else: ($) => seq("else", optional(seq("|", field("residual", $.capture), "|"))),
 
     // A value slot that may also hold a type with no expression spelling, e.g.
     // `const Bytes = []u8;`, `const Any = &dyn Writer;`, or `return [n]T;`. Where both readings
@@ -1411,7 +1415,11 @@ module.exports = grammar({
 
     match_arm: ($) =>
       seq(
-        field("pattern", sepBy1(",", $._pattern)),
+        // `unroll |x| => body` is one arm per value the other arms leave
+        choice(
+          seq("unroll", field("pattern", $.capture_pattern)),
+          field("pattern", sepBy1(",", $._pattern)),
+        ),
         // A trailing comma before `=>` keeps one pattern per line (`.a, .b, => x`)
         optional(","),
         optional(seq("if", field("guard", $._expression))),
