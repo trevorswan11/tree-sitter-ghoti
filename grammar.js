@@ -250,6 +250,8 @@ module.exports = grammar({
     // A pure statement, no trailing `;`, like `test { ... }`.
     impl_statement: ($) =>
       seq(
+        // `@[testing]` / `@[cfg(...)]` keep or drop the whole impl
+        optional(field("attributes", $.attribute_list)),
         "impl",
         optional($.impl_parameters),
         field("type", $._type),

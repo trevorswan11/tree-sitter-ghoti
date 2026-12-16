@@ -192,3 +192,42 @@ Visibility attribute on exported symbols
     name: (identifier)
     type: (primitive_type)
     value: (integer_literal)))
+
+==================
+Testing and cfg attributes on an impl
+==================
+
+@[testing] const Point = struct { x: i32 };
+@[testing] impl Show for Point {}
+@[cfg(os == .linux)] impl Point {}
+
+---
+
+(source_file
+  (decl_statement
+    attributes: (attribute_list
+      (attribute
+        name: (identifier)))
+    name: (identifier)
+    value: (struct_expression
+      (field_declaration
+        name: (identifier)
+        type: (primitive_type))))
+  (impl_statement
+    attributes: (attribute_list
+      (attribute
+        name: (identifier)))
+    type: (identifier)
+    target: (identifier)
+    body: (impl_body))
+  (impl_statement
+    attributes: (attribute_list
+      (attribute
+        name: (identifier)
+        (arguments
+          (binary_expression
+            left: (identifier)
+            right: (implicit_access_expression
+              member: (identifier))))))
+    type: (identifier)
+    body: (impl_body)))
