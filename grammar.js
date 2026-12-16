@@ -213,19 +213,12 @@ module.exports = grammar({
 
     defer_statement: ($) => seq("defer", field("body", $._statement_body)),
 
-    // `errdefer <stmt>` / `errdefer |err| <stmt>` (also `|^err|`, `|&err|`, `|_|`): deferred
+    // `errdefer <stmt>` / `errdefer |err| <stmt>` (any capture, `|.{ .code = |c| }|` too): deferred
     // cleanup that only runs on the error-propagation edge (a `?` unwrap).
     errdefer_statement: ($) =>
       seq(
         "errdefer",
-        optional(
-          seq(
-            "|",
-            optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))),
-            field("capture", choice($.identifier, "_")),
-            "|",
-          ),
-        ),
+        optional(seq("|", field("capture", $.capture), "|")),
         field("body", $._statement_body),
       ),
     break_statement: ($) =>

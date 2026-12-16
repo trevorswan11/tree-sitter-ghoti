@@ -7326,11 +7326,7 @@
         "required": false,
         "types": [
           {
-            "type": "_",
-            "named": false
-          },
-          {
-            "type": "identifier",
+            "type": "capture",
             "named": true
           }
         ]

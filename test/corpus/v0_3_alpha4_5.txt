@@ -49,6 +49,9 @@ const open_two = fn(): i32 {
     errdefer |^err| logErr(err);
     errdefer |&err| logErr(err);
     errdefer |_| cleanup();
+    errdefer |mut err| logErr(err);
+    errdefer |.{ .code = |c|, .line = |&l| }| logAt(c, l);
+    errdefer |.{ |a|, _ }| logErr(a);
     return 0;
 };
 
@@ -66,31 +69,74 @@ const open_two = fn(): i32 {
               function: (identifier)
               arguments: (arguments))))
         (errdefer_statement
-          capture: (identifier)
+          capture: (capture
+            (identifier))
           body: (expression_statement
             (call_expression
               function: (identifier)
               arguments: (arguments
                 (identifier)))))
         (errdefer_statement
-          capture: (identifier)
+          capture: (capture
+            (identifier))
           body: (expression_statement
             (call_expression
               function: (identifier)
               arguments: (arguments
                 (identifier)))))
         (errdefer_statement
-          capture: (identifier)
+          capture: (capture
+            (identifier))
           body: (expression_statement
             (call_expression
               function: (identifier)
               arguments: (arguments
                 (identifier)))))
         (errdefer_statement
+          capture: (capture)
           body: (expression_statement
             (call_expression
               function: (identifier)
               arguments: (arguments))))
+        (errdefer_statement
+          capture: (capture
+            (identifier))
+          body: (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (identifier)))))
+        (errdefer_statement
+          capture: (capture
+            (aggregate_pattern
+              (field_pattern
+                name: (identifier)
+                value: (capture_pattern
+                  (capture
+                    (identifier))))
+              (field_pattern
+                name: (identifier)
+                value: (capture_pattern
+                  (capture
+                    (identifier))))))
+          body: (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (identifier)
+                (identifier)))))
+        (errdefer_statement
+          capture: (capture
+            (aggregate_pattern
+              (capture_pattern
+                (capture
+                  (identifier)))
+              (underscore)))
+          body: (expression_statement
+            (call_expression
+              function: (identifier)
+              arguments: (arguments
+                (identifier)))))
         (return_statement
           (integer_literal))))))
 
