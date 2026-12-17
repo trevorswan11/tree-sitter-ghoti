@@ -1,0 +1,115 @@
+==================
+async fn and gen fn, with async and gen still names elsewhere
+==================
+
+const f = async fn(s: &mut Stream): i32 {
+    let n = s.read().await?;
+    let async = 3;
+    let gen = async + n;
+    return gen;
+};
+const evens = gen fn(below: u32): u32 {
+    for (0..below) |i| {
+        if (i % 2 == 0) yield i;
+    }
+};
+const g = @[inline] async fn(): void {};
+const h = x.@"await";
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (function_kind)
+      (parameter
+        (identifier)
+        (reference_type
+          (identifier)))
+      (primitive_type)
+      (block
+        (decl_statement
+          (identifier)
+          (unwrap_expression
+            (dot_expression
+              (call_expression
+                (dot_expression
+                  (identifier)
+                  (identifier))
+                (arguments)))))
+        (decl_statement
+          (identifier)
+          (integer_literal))
+        (decl_statement
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (return_statement
+          (identifier)))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (function_kind)
+      (parameter
+        (identifier)
+        (primitive_type))
+      (primitive_type)
+      (block
+        (expression_statement
+          (for_expression
+            (range_expression
+              (integer_literal)
+              (identifier))
+            (capture
+              (identifier))
+            (block
+              (expression_statement
+                (if_expression
+                  (binary_expression
+                    (binary_expression
+                      (identifier)
+                      (integer_literal))
+                    (integer_literal))
+                  (yield_statement
+                    (identifier))))))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (attribute_list
+        (attribute
+          (identifier)))
+      (function_kind)
+      (primitive_type)
+      (block)))
+  (decl_statement
+    (identifier)
+    (dot_expression
+      (identifier)
+      (identifier))))
+
+==================
+async interface methods
+==================
+
+const R = interface {
+    pub const read = async fn(&mut self, buf: []mut u8): usize;
+};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (interface_expression
+      (interface_method
+        (identifier)
+        (function_kind)
+        (self_parameter)
+        (parameter
+          (identifier)
+          (array_type
+            (modified_type
+              (primitive_type))))
+        (primitive_type)))))

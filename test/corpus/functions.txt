@@ -10,7 +10,7 @@ let mut cb: extern fn(a: i32): i32 = undefined;
 (source_file
   (decl_statement
     name: (identifier)
-    value: (function_expression
+    value: (function_type
       (parameter
         name: (identifier)
         type: (primitive_type))

@@ -347,7 +347,7 @@ const sysv_add = fn(a: i32, b: i32) callconv(.sysv): i32 {
 (source_file
   (decl_statement
     name: (identifier)
-    value: (function_expression
+    value: (function_type
       (parameter
         name: (identifier)
         type: (primitive_type))

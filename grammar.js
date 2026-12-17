@@ -65,6 +65,9 @@ module.exports = grammar({
     [$.impl_function_type, $._expression],
     [$.impl_function_type, $.bound_type, $._expression],
     [$.bound_type, $._expression],
+    [$._named_type, $.function_expression],
+    [$._named_type, $._expression, $.function_expression],
+    [$._expression, $.function_expression],
     [$._value, $.initializer_expression],
     [$.initializer_expression, $._break_value],
     [$.decl_statement, $._if_branch],
@@ -108,6 +111,7 @@ module.exports = grammar({
         $.break_statement,
         $.continue_statement,
         $.return_statement,
+        $.yield_statement,
         $.discard_statement,
         $.test_statement,
         $.impl_statement,
@@ -200,6 +204,8 @@ module.exports = grammar({
         prec.dynamic(-1, $.reference_type),
         $.dyn_type,
         $.dyn_function_type,
+        // A bodyless `fn(...): R` is a function type, which is a value as well
+        $.function_type,
       ),
 
     // `import c "header.h" as name;` reads a C header, the word before the file naming its language.
@@ -235,6 +241,9 @@ module.exports = grammar({
     continue_statement: ($) =>
       seq("continue", optional(seq(":", field("label", $.identifier))), ";"),
     return_statement: ($) => seq("return", optional($._value), ";"),
+
+    // `yield x;` hands `x` to a `gen fn`'s caller
+    yield_statement: ($) => seq("yield", field("value", $._expression), ";"),
 
     // `test`, `test "what"`, `test Allocator.free`, or `test Allocator.free "what"`
     test_statement: ($) =>
@@ -787,6 +796,7 @@ module.exports = grammar({
             "asm",
             "undefined",
             "unreachable",
+            "yield",
           ),
           $.identifier,
         ),
@@ -810,7 +820,12 @@ module.exports = grammar({
     dot_expression: ($) =>
       prec(
         PREC.FIELD,
-        seq(field("object", $._expression), ".", field("member", choice($._member_name, $.element_index))),
+        // `x.await` polls the future `x`
+        seq(
+          field("object", $._expression),
+          ".",
+          field("member", choice($._member_name, $.element_index, "await")),
+        ),
       ),
 
     // A tuple element's index, `t.0`: plain decimal digits, so `t.0.1` is two accesses
@@ -999,13 +1014,14 @@ module.exports = grammar({
       choice(
         seq(
           optional(field("attributes", $.attribute_list)),
+          // `async fn` or `gen fn`: `async` and `gen` are names unless `fn` follows
+          optional(field("kind", alias($.identifier, $.function_kind))),
           "fn",
           $._fn_header,
           optional(field("where", $.where_clause)),
           optional(field("captures", $.closure_captures)),
           field("body", $.block),
         ),
-        prec.dynamic(-1, seq(optional("extern"), "fn", $._fn_header)),
       ),
 
     // `|x, mut y, &z, &mut w, n = e|`: how a closure takes each name it lists
@@ -1186,6 +1202,7 @@ module.exports = grammar({
         "const",
         field("name", $.identifier),
         "=",
+        optional(field("kind", alias($.identifier, $.function_kind))),
         "fn",
         $._fn_header,
         optional(field("body", $.block)),

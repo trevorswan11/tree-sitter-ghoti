@@ -103,6 +103,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "yield_statement"
+        },
+        {
+          "type": "SYMBOL",
           "name": "discard_statement"
         },
         {
@@ -779,6 +783,10 @@
         {
           "type": "SYMBOL",
           "name": "dyn_function_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "function_type"
         }
       ]
     },
@@ -1085,6 +1093,27 @@
               "type": "BLANK"
             }
           ]
+        },
+        {
+          "type": "STRING",
+          "value": ";"
+        }
+      ]
+    },
+    "yield_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "yield"
+        },
+        {
+          "type": "FIELD",
+          "name": "value",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
         },
         {
           "type": "STRING",
@@ -4060,6 +4089,10 @@
               {
                 "type": "STRING",
                 "value": "unreachable"
+              },
+              {
+                "type": "STRING",
+                "value": "yield"
               }
             ]
           },
@@ -4280,6 +4313,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "element_index"
+                },
+                {
+                  "type": "STRING",
+                  "value": "await"
                 }
               ]
             }
@@ -5953,6 +5990,27 @@
               ]
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "kind",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    "named": true,
+                    "value": "function_kind"
+                  }
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            },
+            {
               "type": "STRING",
               "value": "fn"
             },
@@ -6001,35 +6059,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "PREC_DYNAMIC",
-          "value": -1,
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "extern"
-                  },
-                  {
-                    "type": "BLANK"
-                  }
-                ]
-              },
-              {
-                "type": "STRING",
-                "value": "fn"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_fn_header"
-              }
-            ]
-          }
         }
       ]
     },
@@ -7436,6 +7465,27 @@
         {
           "type": "STRING",
           "value": "="
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "kind",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                "named": true,
+                "value": "function_kind"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -10137,6 +10187,19 @@
     [
       "bound_type",
       "_expression"
+    ],
+    [
+      "_named_type",
+      "function_expression"
+    ],
+    [
+      "_named_type",
+      "_expression",
+      "function_expression"
+    ],
+    [
+      "_expression",
+      "function_expression"
     ],
     [
       "_value",
