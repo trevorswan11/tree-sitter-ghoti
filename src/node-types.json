@@ -17550,10 +17550,6 @@
     "extra": true
   },
   {
-    "type": "move",
-    "named": false
-  },
-  {
     "type": "multiline_string_literal",
     "named": true
   },

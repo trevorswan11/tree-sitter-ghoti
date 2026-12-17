@@ -759,7 +759,6 @@ module.exports = grammar({
             "callconv",
             "volatile",
             "mut",
-            "move",
             "packed",
             "noreturn",
             "nullptr",
@@ -982,14 +981,13 @@ module.exports = grammar({
       choice(
         seq(
           optional(field("attributes", $.attribute_list)),
-          optional("move"),
           "fn",
           $._fn_header,
           optional(field("where", $.where_clause)),
           optional(field("captures", $.closure_captures)),
           field("body", $.block),
         ),
-        prec.dynamic(-1, seq(optional(choice("move", "extern")), "fn", $._fn_header)),
+        prec.dynamic(-1, seq(optional("extern"), "fn", $._fn_header)),
       ),
 
     // `|x, mut y, &z, &mut w, n = e|`: how a closure takes each name it lists

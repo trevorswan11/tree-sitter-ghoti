@@ -42,12 +42,12 @@ const f = fn(): void {
                   (identifier))))))))))
 
 ================================================================================
-Closure capture clause with values and a move fn
+Closure capture clause with values
 ================================================================================
 
 const f = fn(): void {
     let add = fn(x: i32): i32 |off = base * 2, mut total = 0,| { return x + off; };
-    let g = move fn(): i32 |&log| { return log; };
+    let g = fn(): i32 |&log| { return log; };
 };
 
 --------------------------------------------------------------------------------

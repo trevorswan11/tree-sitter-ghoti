@@ -3980,10 +3980,6 @@
               },
               {
                 "type": "STRING",
-                "value": "move"
-              },
-              {
-                "type": "STRING",
                 "value": "packed"
               },
               {
@@ -5914,18 +5910,6 @@
               ]
             },
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "move"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
               "type": "STRING",
               "value": "fn"
             },
@@ -5985,17 +5969,8 @@
                 "type": "CHOICE",
                 "members": [
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": "move"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "extern"
-                      }
-                    ]
+                    "type": "STRING",
+                    "value": "extern"
                   },
                   {
                     "type": "BLANK"
