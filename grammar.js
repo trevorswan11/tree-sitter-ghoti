@@ -63,6 +63,15 @@ module.exports = grammar({
     [$.function_expression],
     [$.dyn_type, $._expression],
     [$.impl_function_type, $._expression],
+    [$.impl_function_type, $.bound_type, $._expression],
+    [$.bound_type, $._expression],
+    [$._value, $.initializer_expression],
+    [$.initializer_expression, $._break_value],
+    [$.decl_statement, $._if_branch],
+    [$.dyn_assoc_bindings, $.impl_function_type],
+    [$.impl_statement, $._bound],
+    [$._named_type, $.bound_type, $._expression],
+    [$._named_type, $.impl_function_type, $.bound_type, $._expression],
     [$.parenthesized_expression, $.if_expression],
     // Postfix `x++` and infix `a ++ b` part at what follows the `++`
     [$.update_expression, $.binary_expression],
@@ -277,7 +286,7 @@ module.exports = grammar({
           field("subject", $._where_subject),
           optional(field("pack", "...")),
           ":",
-          sepByPlus(field("interface", $._type)),
+          sepByPlus(field("interface", $._bound)),
         ),
         prec(2, seq("(", field("condition", $._expression), ")")),
       ),
@@ -442,9 +451,18 @@ module.exports = grammar({
         field("return_type", $._type),
       ),
 
-    // `impl I` / `impl (A + B)` parameter-position sugar.
+    // `impl I` / `impl (A + B)` in a parameter or return type
     impl_type: ($) =>
-      seq("impl", choice($._type, seq("(", sepByPlus($._type), ")"))),
+      seq("impl", choice($._bound, seq("(", sepByPlus($._bound), ")"))),
+
+    // What an `impl` or `where` bound names: an interface, `I(Name = T)` pinning associated types
+    _bound: ($) => choice($.bound_type, $._type),
+
+    bound_type: ($) =>
+      prec.dynamic(
+        1,
+        seq(field("interface", choice($.identifier, $.dot_expression)), $.dyn_assoc_bindings),
+      ),
 
     // Optional `callconv(.name)` between a function header's `)` and its return type.
     callconv: ($) => seq("callconv", "(", field("convention", $.calling_convention), ")"),
@@ -1264,6 +1282,8 @@ module.exports = grammar({
         prec.dynamic(1, $.if_expression),
         $._statement_body,
         prec.dynamic(-1, $._expression),
+        // `let x = if (c) a else return .none;`, its `;` ending the `let`
+        prec.dynamic(-2, $._jump_value),
       ),
 
     // `return` / `break` / `continue` used as a value (a `match` arm body) take no `;`

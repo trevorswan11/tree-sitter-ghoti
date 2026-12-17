@@ -1377,7 +1377,7 @@
                   "name": "interface",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_type"
+                    "name": "_bound"
                   }
                 },
                 {
@@ -1394,7 +1394,7 @@
                         "name": "interface",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_type"
+                          "name": "_bound"
                         }
                       }
                     ]
@@ -2401,7 +2401,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_type"
+              "name": "_bound"
             },
             {
               "type": "SEQ",
@@ -2415,7 +2415,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_type"
+                      "name": "_bound"
                     },
                     {
                       "type": "REPEAT",
@@ -2428,7 +2428,7 @@
                           },
                           {
                             "type": "SYMBOL",
-                            "name": "_type"
+                            "name": "_bound"
                           }
                         ]
                       }
@@ -2444,6 +2444,49 @@
           ]
         }
       ]
+    },
+    "_bound": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "bound_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_type"
+        }
+      ]
+    },
+    "bound_type": {
+      "type": "PREC_DYNAMIC",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "interface",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "dot_expression"
+                }
+              ]
+            }
+          },
+          {
+            "type": "SYMBOL",
+            "name": "dyn_assoc_bindings"
+          }
+        ]
+      }
     },
     "callconv": {
       "type": "SEQ",
@@ -8165,6 +8208,14 @@
             "type": "SYMBOL",
             "name": "_expression"
           }
+        },
+        {
+          "type": "PREC_DYNAMIC",
+          "value": -2,
+          "content": {
+            "type": "SYMBOL",
+            "name": "_jump_value"
+          }
         }
       ]
     },
@@ -10076,6 +10127,46 @@
     ],
     [
       "impl_function_type",
+      "_expression"
+    ],
+    [
+      "impl_function_type",
+      "bound_type",
+      "_expression"
+    ],
+    [
+      "bound_type",
+      "_expression"
+    ],
+    [
+      "_value",
+      "initializer_expression"
+    ],
+    [
+      "initializer_expression",
+      "_break_value"
+    ],
+    [
+      "decl_statement",
+      "_if_branch"
+    ],
+    [
+      "dyn_assoc_bindings",
+      "impl_function_type"
+    ],
+    [
+      "impl_statement",
+      "_bound"
+    ],
+    [
+      "_named_type",
+      "bound_type",
+      "_expression"
+    ],
+    [
+      "_named_type",
+      "impl_function_type",
+      "bound_type",
       "_expression"
     ],
     [

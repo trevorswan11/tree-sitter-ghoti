@@ -184,6 +184,8 @@ const b = "closed";
 
 ---
 
+
+
 ==================
 A string does not continue past a line break
 :error
@@ -193,6 +195,8 @@ const a = "first
 second";
 
 ---
+
+
 
 ==================
 A string holds a line break as an escape
@@ -207,3 +211,33 @@ const a = "first\nsecond";
     name: (identifier)
     value: (string_literal
       (escape_sequence))))
+
+==================
+A jump as the last branch of an if expression in a let
+==================
+
+const f = fn(s: bool): i32 {
+    let value = if (s) 1 else return 0;
+    return value;
+};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (primitive_type))
+      (primitive_type)
+      (block
+        (decl_statement
+          (identifier)
+          (if_expression
+            (identifier)
+            (integer_literal)
+            (return_statement
+              (integer_literal))))
+        (return_statement
+          (identifier))))))

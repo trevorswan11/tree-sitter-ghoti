@@ -235,3 +235,82 @@ impl(Ts: type...) Eq for Many(u8, Ts...) {}
         (pack_expansion
           value: (identifier))))
     body: (impl_body)))
+
+==================
+Bounds pinning associated types in impl parameters, returns and where clauses
+==================
+
+const f = fn(s: &impl Src(Item = i32)): i32 { return 0; };
+const g = fn(comptime T: type): void where T: it.Src(Item = i32, Err = u8) + A {};
+const h = fn(): impl (A + Src(Item = i32)) { return 3; };
+const k = fn(x: impl Gen(i32)): void {};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (reference_type
+          (impl_type
+            (bound_type
+              (identifier)
+              (dyn_assoc_bindings
+                (dyn_assoc_binding
+                  (identifier)
+                  (primitive_type)))))))
+      (primitive_type)
+      (block
+        (return_statement
+          (integer_literal)))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (primitive_type))
+      (primitive_type)
+      (where_clause
+        (where_item
+          (identifier)
+          (bound_type
+            (dot_expression
+              (identifier)
+              (identifier))
+            (dyn_assoc_bindings
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type))
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type))))
+          (identifier)))
+      (block)))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (impl_type
+        (identifier)
+        (bound_type
+          (identifier)
+          (dyn_assoc_bindings
+            (dyn_assoc_binding
+              (identifier)
+              (primitive_type)))))
+      (block
+        (return_statement
+          (integer_literal)))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (impl_type
+          (call_expression
+            (identifier)
+            (arguments
+              (primitive_type)))))
+      (primitive_type)
+      (block))))
