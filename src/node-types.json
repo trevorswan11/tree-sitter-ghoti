@@ -9287,10 +9287,6 @@
             "named": true
           },
           {
-            "type": "modified_type",
-            "named": true
-          },
-          {
             "type": "multiline_string_literal",
             "named": true
           },
@@ -9760,10 +9756,6 @@
           },
           {
             "type": "match_expression",
-            "named": true
-          },
-          {
-            "type": "modified_type",
             "named": true
           },
           {

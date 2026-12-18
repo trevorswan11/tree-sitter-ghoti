@@ -43,6 +43,7 @@ module.exports = grammar({
     [$._type_if, $.parenthesized_expression, $.if_expression],
     [$._type_if_branch, $._expression],
     [$._type, $._expression],
+    [$._array_element, $._expression],
     [$.expression_statement, $._expression, $._if_branch],
     [$.expression_statement, $._if_branch],
     [$.initializer_expression, $._if_branch],
@@ -335,6 +336,7 @@ module.exports = grammar({
     _type: ($) =>
       choice(
         $._named_type,
+        $.modified_type, // bare `mut`/`volatile` prefix, e.g. `let mut v: mut volatile i32;`
         // Expressions computing a type at compile time
         alias($._type_if, $.if_expression), // e.g. if (WIDE) i64 else i32
         $.match_expression, // e.g. match (k) { .a => u8, .b => u32 }
@@ -367,8 +369,19 @@ module.exports = grammar({
         $.enum_expression,
         $.interface_expression,
         $.builtin_call_expression, // e.g. @this()
-        $.modified_type, // bare `mut`/`volatile` prefix, e.g. `let mut v: mut volatile i32;`
       ),
+
+    // An array's element: any type but a `mut` one, since an array is as mutable as its path
+    _array_element: ($) =>
+      choice(
+        $._named_type,
+        alias($._volatile_type, $.modified_type),
+        alias($._type_if, $.if_expression),
+        $.match_expression,
+        $.index_expression,
+      ),
+
+    _volatile_type: ($) => prec.right(seq("volatile", field("inner", $._type))),
 
     // An `if` in a type position chooses between types, so a following `{` or `= value` is not
     // read into its last branch
@@ -403,14 +416,24 @@ module.exports = grammar({
     alignment: ($) => seq("align", "(", $._expression, ")"),
     reference_type: ($) =>
       prec.right(seq("&", optional(seq("mut", optional("?"))), field("inner", $._type))),
+    // `[]T` and `[:0]T` are slices, whose elements may be `mut`; `[N]T` is an array, whose aren't
     array_type: ($) =>
-      seq(
-        "[",
-        field("size", optional($._expression)),
-        optional(":0"),
-        "]",
-        optional(field("alignment", $.alignment)),
-        field("inner", $._type),
+      choice(
+        seq(
+          "[",
+          optional(":0"),
+          "]",
+          optional(field("alignment", $.alignment)),
+          field("inner", $._type),
+        ),
+        seq(
+          "[",
+          field("size", $._expression),
+          optional(":0"),
+          "]",
+          optional(field("alignment", $.alignment)),
+          field("inner", $._array_element),
+        ),
       ),
 
     // `dyn I` / `dyn mod.I` / `dyn I(Assoc = T, ...)`; wrapped as `&dyn I` / `^dyn I` via

@@ -1,0 +1,47 @@
+==================
+Arrays take their mutability from the path, while slices keep `mut` and arrays keep `volatile`
+==================
+
+let mut a: [3][2]u8 = undefined;
+const f = fn(s: []mut [2]u8, v: [4]volatile u8): void {};
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    type: (array_type
+      size: (integer_literal)
+      inner: (array_type
+        size: (integer_literal)
+        inner: (primitive_type)))
+    value: (undefined_literal))
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (array_type
+          inner: (modified_type
+            inner: (array_type
+              size: (integer_literal)
+              inner: (primitive_type)))))
+      (parameter
+        name: (identifier)
+        type: (array_type
+          size: (integer_literal)
+          inner: (modified_type
+            inner: (primitive_type))))
+      return_type: (primitive_type)
+      body: (block))))
+
+==================
+An array's elements are never `mut`
+:error
+==================
+
+let mut a: [4]mut u8 = undefined;
+
+---
+
+

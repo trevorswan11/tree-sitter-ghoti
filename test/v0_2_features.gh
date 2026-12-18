@@ -5,7 +5,7 @@ const parent = @fieldParentPtr(Node, "link", link_ptr);
 // Module-scope `let mut` globals, including aggregate initializers.
 let mut request_count: usize = 0uz;
 let mut anchor: Point = Point{ .x = 40, .y = 2 };
-let mut grid: [3uz]mut i32 = [3uz]mut i32{7, 8, 9};
+let mut grid: [3uz]i32 = [3uz]i32{7, 8, 9};
 
 // `const`, `let mut`, and function static members in every structural kind.
 const Counter = struct {
