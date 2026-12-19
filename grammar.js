@@ -1543,6 +1543,8 @@ module.exports = grammar({
           optional(","),
           ")",
           optional(seq("|", sepBy(",", $.capture), optional(","), "|")),
+          // `for (s) |x| .await { ... }` takes each item of a stream as it comes
+          optional(field("await", seq(".", "await"))),
           field("body", $.block),
           // In value position the alternate is a bare expression: `blk: for (xs) |x| { ... } else v;`
           optional(seq("else", field("alternate", $._if_branch))),

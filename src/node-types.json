@@ -8621,6 +8621,20 @@
           }
         ]
       },
+      "await": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": ".",
+            "named": false
+          },
+          {
+            "type": "await",
+            "named": false
+          }
+        ]
+      },
       "body": {
         "multiple": false,
         "required": true,

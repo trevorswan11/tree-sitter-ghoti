@@ -137,3 +137,26 @@ const items = async gen fn(n: i32): i32 {
       body: (block
         (yield_statement
           value: (identifier))))))
+
+================================================================================
+for loop over a stream, with .await after its captures
+================================================================================
+
+for (items) |x| .await {
+    use(x);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (for_expression
+      (identifier)
+      (capture
+        (identifier))
+      body: (block
+        (expression_statement
+          (call_expression
+            function: (identifier)
+            arguments: (arguments
+              (identifier))))))))
