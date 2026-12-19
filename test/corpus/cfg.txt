@@ -83,3 +83,29 @@ const same = T == []u8;
       left: (identifier)
       right: (array_type
         inner: (primitive_type)))))
+
+================================================================================
+A file's @cfg(...); gates everything after it
+================================================================================
+
+//! macOS only
+@cfg(os == .macos);
+
+import std;
+const a = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_doc_comment)
+  (file_cfg
+    (cfg_predicate
+      predicate: (binary_expression
+        left: (identifier)
+        right: (implicit_access_expression
+          member: (identifier)))))
+  (import_statement
+    path: (identifier))
+  (decl_statement
+    name: (identifier)
+    value: (integer_literal)))

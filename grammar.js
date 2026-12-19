@@ -93,7 +93,10 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: ($) => repeat($._statement),
+    source_file: ($) => seq(optional($.file_cfg), repeat($._statement)),
+
+    // `@cfg(pred);` first in a file gates everything after it
+    file_cfg: ($) => seq($.cfg_predicate, ";"),
 
     // `//!` (module doc) and `///` (doc) are re-tagged variants of a plain `//` comment; all
     // three share a prefix so ties are broken by precedence (mirrors lexer.cc's classify_comment).
