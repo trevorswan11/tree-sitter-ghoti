@@ -1040,8 +1040,11 @@ module.exports = grammar({
       choice(
         seq(
           optional(field("attributes", $.attribute_list)),
-          // `async fn` or `gen fn`: `async` and `gen` are names unless `fn` follows
-          optional(field("kind", alias($.identifier, $.function_kind))),
+          // `async fn`, `gen fn` or `async gen fn`: `async` and `gen` are names unless `fn` follows
+          optional(seq(
+            field("kind", alias($.identifier, $.function_kind)),
+            optional(field("kind", alias($.identifier, $.function_kind))),
+          )),
           "fn",
           $._fn_header,
           optional(field("where", $.where_clause)),
@@ -1228,7 +1231,10 @@ module.exports = grammar({
         "const",
         field("name", $.identifier),
         "=",
-        optional(field("kind", alias($.identifier, $.function_kind))),
+        optional(seq(
+          field("kind", alias($.identifier, $.function_kind)),
+          optional(field("kind", alias($.identifier, $.function_kind))),
+        )),
         "fn",
         $._fn_header,
         optional(field("body", $.block)),

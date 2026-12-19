@@ -113,3 +113,27 @@ const R = interface {
             (modified_type
               (primitive_type))))
         (primitive_type)))))
+
+================================================================================
+async gen fn, which both yields and awaits
+================================================================================
+
+const items = async gen fn(n: i32): i32 {
+    yield n;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      kind: (function_kind)
+      kind: (function_kind)
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (primitive_type)
+      body: (block
+        (yield_statement
+          value: (identifier))))))
