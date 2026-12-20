@@ -20,8 +20,7 @@ const NewRes = Result(T, NewErr);
   (decl_statement
     name: (identifier)
     value: (pointer_type
-      inner: (modified_type
-        inner: (primitive_type))))
+      inner: (primitive_type)))
   (decl_statement
     name: (identifier)
     value: (identifier))
@@ -73,15 +72,14 @@ const AnyMut = ^mut dyn io.Writer(Error = u8);
   (decl_statement
     name: (identifier)
     value: (pointer_type
-      inner: (modified_type
-        inner: (dyn_type
-          interface: (dot_expression
-            object: (identifier)
-            member: (identifier))
-          (dyn_assoc_bindings
-            (dyn_assoc_binding
-              name: (identifier)
-              type: (primitive_type))))))))
+      inner: (dyn_type
+        interface: (dot_expression
+          object: (identifier)
+          member: (identifier))
+        (dyn_assoc_bindings
+          (dyn_assoc_binding
+            name: (identifier)
+            type: (primitive_type)))))))
 
 ==================
 Array literals still take precedence over a type-valued array

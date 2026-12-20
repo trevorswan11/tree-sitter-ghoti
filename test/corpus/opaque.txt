@@ -48,5 +48,4 @@ const Handle = ^mut opaque;
   (decl_statement
     (identifier)
     (pointer_type
-      (modified_type
-        (primitive_type)))))
+      (primitive_type))))

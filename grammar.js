@@ -43,9 +43,7 @@ module.exports = grammar({
     [$._expression, $.labeled_expression],
     [$.labeled_statement, $._expression, $.labeled_expression],
     [$._expression, $.expression_statement],
-    [$.modified_type, $.pointer_type],
     [$.primitive_type, $.opaque_expression],
-    [$.modified_type, $.reference_type],
     [$._function_type_parameters, $._fn_parameters],
     [$._field_cfg_body, $._member_cfg_body],
     [$._enumerator_cfg_body, $._member_cfg_body],
@@ -415,9 +413,11 @@ module.exports = grammar({
     modified_type: ($) =>
       prec.right(seq(choice(seq("mut", optional("?")), "volatile"), field("inner", $._type))),
 
-    // `^align(n) mut T`: an optional alignment the pointee is only promised
+    // `^align(n) mut T`: an optional alignment the pointee is only promised. A `mut` right after `^`
+    // or `&` is the pointer's or reference's own, never the start of a modified_type
     pointer_type: ($) =>
       prec.right(
+        1,
         seq(
           "^",
           optional(field("alignment", $.alignment)),
@@ -427,7 +427,7 @@ module.exports = grammar({
       ),
     alignment: ($) => seq("align", "(", $._expression, ")"),
     reference_type: ($) =>
-      prec.right(seq("&", optional(seq("mut", optional("?"))), field("inner", $._type))),
+      prec.right(1, seq("&", optional(seq("mut", optional("?"))), field("inner", $._type))),
     // `[]T` and `[:0]T` are slices, whose elements may be `mut`; `[N]T` is an array, whose aren't
     array_type: ($) =>
       choice(

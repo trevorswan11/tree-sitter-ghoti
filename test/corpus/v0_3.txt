@@ -304,9 +304,8 @@ let mut mp: &dyn Map(Key = []u8, Value = i32) = undefined;
   (decl_statement
     name: (identifier)
     type: (reference_type
-      inner: (modified_type
-        inner: (dyn_type
-          interface: (identifier))))
+      inner: (dyn_type
+        interface: (identifier)))
     value: (undefined_literal))
   (decl_statement
     name: (identifier)

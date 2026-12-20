@@ -2020,7 +2020,7 @@
     },
     "pointer_type": {
       "type": "PREC_RIGHT",
-      "value": 0,
+      "value": 1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -2107,7 +2107,7 @@
     },
     "reference_type": {
       "type": "PREC_RIGHT",
-      "value": 0,
+      "value": 1,
       "content": {
         "type": "SEQ",
         "members": [
@@ -10543,16 +10543,8 @@
       "expression_statement"
     ],
     [
-      "modified_type",
-      "pointer_type"
-    ],
-    [
       "primitive_type",
       "opaque_expression"
-    ],
-    [
-      "modified_type",
-      "reference_type"
     ],
     [
       "_function_type_parameters",
