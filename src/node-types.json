@@ -5091,10 +5091,6 @@
             "named": true
           },
           {
-            "type": "cfg_statement",
-            "named": true
-          },
-          {
             "type": "cfg_value_call",
             "named": true
           },
@@ -5111,19 +5107,7 @@
             "named": true
           },
           {
-            "type": "decl_statement",
-            "named": true
-          },
-          {
-            "type": "defer_statement",
-            "named": true
-          },
-          {
             "type": "dereference_expression",
-            "named": true
-          },
-          {
-            "type": "discard_statement",
             "named": true
           },
           {
@@ -5136,14 +5120,6 @@
           },
           {
             "type": "enum_expression",
-            "named": true
-          },
-          {
-            "type": "errdefer_statement",
-            "named": true
-          },
-          {
-            "type": "expression_statement",
             "named": true
           },
           {
@@ -5167,15 +5143,7 @@
             "named": true
           },
           {
-            "type": "impl_statement",
-            "named": true
-          },
-          {
             "type": "implicit_access_expression",
-            "named": true
-          },
-          {
-            "type": "import_statement",
             "named": true
           },
           {
@@ -5196,10 +5164,6 @@
           },
           {
             "type": "labeled_expression",
-            "named": true
-          },
-          {
-            "type": "labeled_statement",
             "named": true
           },
           {
@@ -5247,10 +5211,6 @@
             "named": true
           },
           {
-            "type": "test_statement",
-            "named": true
-          },
-          {
             "type": "tuple_type",
             "named": true
           },
@@ -5284,10 +5244,6 @@
           },
           {
             "type": "with_expression",
-            "named": true
-          },
-          {
-            "type": "yield_statement",
             "named": true
           }
         ]

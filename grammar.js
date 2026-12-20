@@ -24,46 +24,33 @@ module.exports = grammar({
 
   conflicts: ($) => [
     [$._expression, $.capture],
-    [$.decl_statement, $._expression],
     [$._expression, $._pattern],
-    [$.initializer_expression, $.aggregate_pattern],
     [$._expression, $.bound_pattern],
     [$._expression, $._bound_range_end],
     [$._expression, $.variant_pattern],
     [$._expression, $.aggregate_pattern],
     [$._expression, $.deref_pattern],
     [$._expression, $._capture_value],
-    [$.impl_statement, $.impl_type],
     [$._named_type, $.array_expression],
     [$._named_type, $._expression],
     // In a type position `T:` continues a `where` item, never a label; kept dynamic so `T.x`/`T(x)` stay reachable
     [$._named_type, $.labeled_expression],
-    [$._named_type, $.impl_function_type, $._expression],
-    [$.labeled_statement, $._named_type, $.labeled_expression],
-    [$._type_if, $.parenthesized_expression, $.if_expression],
     [$._type_if_branch, $._expression],
     [$._type, $._expression],
     [$._array_element, $._expression],
-    [$.expression_statement, $._expression, $._if_branch],
     [$.expression_statement, $._if_branch],
-    [$.initializer_expression, $._if_branch],
     [$.extern_modifier, $.struct_expression, $.union_expression, $.tuple_type],
     [$._expression, $.labeled_expression],
-    // `dyn F()` ahead of a `:` may be a `where` item's subject or a `dyn Fn(): R`
-    [$.dyn_function_type, $.dyn_assoc_bindings],
     [$.labeled_statement, $._expression, $.labeled_expression],
     [$._expression, $.expression_statement],
     [$.modified_type, $.pointer_type],
     [$.primitive_type, $.opaque_expression],
     [$.modified_type, $.reference_type],
-    [$.block, $.asm_expression],
-    [$.function_type, $._fn_header],
+    [$._function_type_parameters, $._fn_parameters],
     [$._field_cfg_body, $._member_cfg_body],
     [$._enumerator_cfg_body, $._member_cfg_body],
     [$.cfg_statement],
-    [$.function_expression],
     [$.dyn_type, $._expression],
-    [$.impl_function_type, $._expression],
     [$.impl_function_type, $.bound_type, $._expression],
     [$.bound_type, $._expression],
     [$._named_type, $.function_expression],
@@ -71,25 +58,46 @@ module.exports = grammar({
     [$._expression, $.function_expression],
     [$._value, $.initializer_expression],
     [$.initializer_expression, $._break_value],
-    [$.decl_statement, $._if_branch],
-    [$.dyn_assoc_bindings, $.impl_function_type],
-    [$.impl_statement, $._bound],
     [$._named_type, $.bound_type, $._expression],
     [$._named_type, $.impl_function_type, $.bound_type, $._expression],
-    [$.parenthesized_expression, $.if_expression],
     // Postfix `x++` and infix `a ++ b` part at what follows the `++`
     [$.update_expression, $.binary_expression],
     [$.comptime_expression, $.update_expression, $.binary_expression],
-    [$.comptime_expression, $.update_expression, $.binary_expression, $._if_branch],
     [$.update_expression, $.dereference_expression, $.binary_expression],
     [$.unary_expression, $.update_expression, $.binary_expression],
     [$.update_expression, $.address_of_expression, $.binary_expression],
     [$.update_expression, $.reference_expression, $.binary_expression],
-    [$._if_branch, $._arm_branch],
     [$.parameter],
     [$.return_statement, $._return_value],
     [$.continue_statement, $._continue_value],
     [$.break_statement, $._break_value],
+    [$.expression_statement, $._if_value_branch],
+    [$.initializer_expression, $._if_value_branch],
+    [$._break_value],
+    [$._return_value],
+    [$.comptime_expression, $.update_expression, $.binary_expression, $._if_value_branch],
+    [$._expression, $.labeled_expression, $._labeled_statement_loop],
+    [$.for_expression, $._for_statement],
+    [$.labeled_expression, $._labeled_statement_loop],
+    [$.while_expression, $._while_statement],
+    [$._expression, $._compared_path],
+    [$._expression, $._compared_array_type],
+    [$._named_type, $._expression, $._compared_array_type],
+    [$._expression, $._compared_array_type, $._compared_path],
+    [$._named_type, $._compared_array_type],
+    [$._compared_array_type, $._compared_path],
+    [$._compared_array_type, $.function_expression],
+    [$._named_type, $._expression, $._compared_path],
+    // `dyn F()` ahead of a `:` may be a `where` item's subject or a `dyn Fn(): R`
+    [$.dyn_assoc_bindings, $._parameter_list],
+    [$._type_if_head, $._if_head],
+    [$.parenthesized_expression, $._if_head],
+    [$._type_if_head, $.parenthesized_expression, $._if_head],
+    [$._type_if_head, $.parenthesized_expression],
+    [$._decl_head, $.labeled_expression],
+    [$._decl_head, $._expression],
+    [$.block, $._asm_body],
+    [$._initializer_body, $.aggregate_pattern],
   ],
 
   rules: {
@@ -180,11 +188,7 @@ module.exports = grammar({
 
     decl_statement: ($) =>
       seq(
-        optional(field("attributes", $.attribute_list)),
-        repeat($._decl_modifier),
-        // `comptime let mut` is the one compile-time-mutable form, and only a local
-        field("kind", choice("const", "let", seq("let", "mut"), seq("comptime", "let", "mut"))),
-        field("name", choice($.identifier, $.variant_pattern, $.aggregate_pattern)),
+        $._decl_head,
         optional(seq(":", field("type", $._type))),
         optional(seq("=", field("value", $._value))),
         choice(
@@ -192,8 +196,16 @@ module.exports = grammar({
           // `let .ok(|v|) = r else |e| { return e; }`: a block ends the declaration like an `if`
           prec.right(1, seq($._let_else, field("alternate", $.block), optional(";"))),
           // `let .some = x else return 0;`: a bare jump leaves the `;` to the declaration
-          seq($._let_else, field("alternate", choice($._if_branch, $._jump_value)), ";"),
+          seq($._let_else, field("alternate", $._if_value_branch), ";"),
         ),
+      ),
+    _decl_head: ($) =>
+      seq(
+        optional(field("attributes", $.attribute_list)),
+        repeat($._decl_modifier),
+        // `comptime let mut` is the one compile-time-mutable form, and only a local
+        field("kind", choice("const", "let", seq("let", "mut"), seq("comptime", "let", "mut"))),
+        field("name", choice($.identifier, $.variant_pattern, $.aggregate_pattern)),
       ),
     _let_else: ($) => seq("else", optional(seq("|", field("residual", $.capture), "|"))),
 
@@ -323,13 +335,13 @@ module.exports = grammar({
     expression_statement: ($) =>
       choice(
         seq($._expression, ";"),
-        $.if_expression,
+        alias($._if_statement, $.if_expression),
         $.match_expression,
-        $.for_expression,
-        $.while_expression,
+        alias($._for_statement, $.for_expression),
+        alias($._while_statement, $.while_expression),
         $.do_while_expression,
         $.loop_expression,
-        $.labeled_expression,
+        alias($._labeled_statement_loop, $.labeled_expression),
         $.comptime_expression,
         $.block,
       ),
@@ -391,15 +403,12 @@ module.exports = grammar({
     _type_if: ($) =>
       prec.right(
         seq(
-          "if",
-          optional("comptime"),
-          "(",
-          field("condition", $._expression),
-          ")",
+          $._type_if_head,
           field("consequence", $._type_if_branch),
           optional(seq("else", field("alternate", $._type_if_branch))),
         ),
       ),
+    _type_if_head: ($) => seq("if", optional("comptime"), "(", field("condition", $._expression), ")"),
 
     // Recursive so `mut volatile T` is just two nested modified_types
     // `mut? T` (as in `[]mut? T`) takes the enclosing function's `mut?` mutability
@@ -458,10 +467,7 @@ module.exports = grammar({
       seq(
         "dyn",
         field("name", $.identifier),
-        "(",
-        sepBy(",", $.parameter),
-        optional(","),
-        ")",
+        $._parameter_list,
         optional($.callconv),
         ":",
         field("return_type", $._type),
@@ -477,10 +483,7 @@ module.exports = grammar({
       seq(
         "impl",
         field("name", $.identifier),
-        "(",
-        sepBy(",", $.parameter),
-        optional(","),
-        ")",
+        $._parameter_list,
         optional($.callconv),
         ":",
         field("return_type", $._type),
@@ -511,10 +514,7 @@ module.exports = grammar({
       seq(
         optional("extern"),
         "fn",
-        "(",
-        sepBy(",", choice($.parameter, "...")),
-        optional(","),
-        ")",
+        $._function_type_parameters,
         optional($.callconv),
         ":",
         field("return_type", $._type),
@@ -624,11 +624,10 @@ module.exports = grammar({
     cfg_value_call: ($) =>
       seq(
         field("function", alias("@cfgValue", $.builtin_identifier)),
-        "(",
-        choice(field("predicate", $._expression), sepBy1(",", $.cfg_guard_arm)),
-        optional(","),
-        ")",
+        $._cfg_value_arguments,
       ),
+    _cfg_value_arguments: ($) =>
+      seq("(", choice(field("predicate", $._expression), sepBy1(",", $.cfg_guard_arm)), optional(","), ")"),
 
     // Taken when any predicate holds; a trailing comma before `=>` keeps one predicate per line
     cfg_guard_arm: ($) =>
@@ -642,20 +641,16 @@ module.exports = grammar({
       ),
 
     labeled_expression: ($) =>
-      prec.right(
-        seq(
-          field("label", $.identifier),
-          ":",
-          field(
-            "body",
-            choice(
-              $.block,
-              $.loop_expression,
-              $.for_expression,
-              $.while_expression,
-              $.do_while_expression,
-            ),
-          ),
+      labeledRule($, choice($.loop_expression, $.for_expression, $.while_expression, $.do_while_expression)),
+
+    _labeled_statement_loop: ($) =>
+      labeledRule(
+        $,
+        choice(
+          $.loop_expression,
+          alias($._for_statement, $.for_expression),
+          alias($._while_statement, $.while_expression),
+          $.do_while_expression,
         ),
       ),
 
@@ -863,9 +858,13 @@ module.exports = grammar({
       choice(
         // Anonymous `.{ .a = 1 }` -- the leading `.` has no member, must not be confused with
         // implicit_access_expression's own `.member` shorthand
-        seq(".", "{", sepBy(",", $._initializer_item), optional(","), "}"),
-        seq(field("type", $._expression), "{", sepBy(",", $._initializer_item), optional(","), "}"),
+        seq(".", $._initializer_body),
+        seq(field("type", $._expression), $._initializer_body),
       ),
+
+    // Braced bodies are rules of their own so their states are shared by every place the
+    // expression appears, rather than copied for each thing that may follow it
+    _initializer_body: ($) => seq("{", sepBy(",", $._initializer_item), optional(","), "}"),
 
     // Named `.field = value`, positional `value` (array-style / `Alias{ a, b, c }`), or a spread
     // `value...` listing each value of a pack or tuple.
@@ -877,7 +876,8 @@ module.exports = grammar({
       prec(PREC.FIELD + 1, seq(".", field("name", $._member_name), "=", field("value", $._expression))),
 
     array_expression: ($) =>
-      seq(field("array_type", $.array_type), "{", sepBy(",", $._expression), optional(","), "}"),
+      seq(field("array_type", $.array_type), $._array_elements),
+    _array_elements: ($) => seq("{", sepBy(",", $._expression), optional(","), "}"),
 
     unary_expression: ($) =>
       prec(PREC.UNARY, seq(field("operator", choice("!", "~", "-", "-%", "+")), field("operand", $._expression))),
@@ -911,7 +911,7 @@ module.exports = grammar({
         ),
       ),
 
-    _with_overrides: ($) => seq(".", "{", sepBy(",", $._initializer_item), optional(","), "}"),
+    _with_overrides: ($) => seq(".", $._initializer_body),
 
     binary_expression: ($) => {
       const table = [
@@ -928,7 +928,9 @@ module.exports = grammar({
       ];
       // Types compare too (`T == []u8`), including the ones with no expression spelling
       const operand = (precedence) =>
-        precedence === PREC.COMPARE ? choice($._expression, prec.dynamic(-1, $.array_type)) : $._expression;
+        precedence === PREC.COMPARE
+          ? choice($._expression, prec.dynamic(-1, alias($._compared_array_type, $.array_type)))
+          : $._expression;
       return choice(
         ...table.map(([precedence, operator]) =>
           prec.left(
@@ -942,6 +944,31 @@ module.exports = grammar({
         ),
       );
     },
+
+    // The array and slice types a comparison names, `T == [4]i32`, kept to primitives and paths so
+    // a type's end needn't fit everywhere an expression ends
+    _compared_array_type: ($) =>
+      seq(
+        "[",
+        optional(field("size", $._expression)),
+        optional(":0"),
+        "]",
+        field(
+          "inner",
+          choice(
+            $.primitive_type,
+            $.identifier,
+            alias($._compared_path, $.dot_expression),
+            alias($._compared_array_type, $.array_type),
+          ),
+        ),
+      ),
+    _compared_path: ($) =>
+      seq(
+        field("object", choice($.identifier, alias($._compared_path, $.dot_expression))),
+        ".",
+        field("member", $._member_name),
+      ),
 
     assignment_expression: ($) =>
       prec.right(
@@ -1020,7 +1047,11 @@ module.exports = grammar({
       ),
 
     // Shared header: `(self?, params..., ...?) callconv(.x)? : return_type?`
-    _fn_header: ($) =>
+    _fn_header: ($) => seq($._fn_parameters, optional($.callconv), ":", field("return_type", $._type)),
+
+    // Parameter lists are rules of their own so their states are shared by every place a function
+    // type appears, rather than copied for each thing that may follow its return type
+    _fn_parameters: ($) =>
       seq(
         "(",
         optional(seq($.self_parameter, optional(","))),
@@ -1028,10 +1059,9 @@ module.exports = grammar({
         optional(seq(optional(","), "...")),
         optional(","),
         ")",
-        optional($.callconv),
-        ":",
-        field("return_type", $._type),
       ),
+    _parameter_list: ($) => seq("(", sepBy(",", $.parameter), optional(","), ")"),
+    _function_type_parameters: ($) => seq("(", sepBy(",", choice($.parameter, "...")), optional(","), ")"),
 
     // A bodyless `fn(...): T` is a function-typed value (e.g. usable as a `T: type` argument,
     // an interface method's signature, or a plain function-pointer-typed const). Prefer
@@ -1139,10 +1169,9 @@ module.exports = grammar({
 
     // `opaque { ... }` declares a sizeless type of members, spelled only as a value
     opaque_expression: ($) =>
-      prec.dynamic(
-        1,
-        seq("opaque", "{", repeat(choice($._member, $.member_cfg_group, $.test_statement)), "}"),
-      ),
+      prec.dynamic(1, seq("opaque", $._opaque_body)),
+
+    _opaque_body: ($) => seq("{", repeat(choice($._member, $.member_cfg_group, $.test_statement)), "}"),
 
     // `packed struct(u8)` names its backing integer
     struct_expression: ($) =>
@@ -1159,12 +1188,10 @@ module.exports = grammar({
       seq(
         optional($._aggregate_modifiers),
         "struct",
-        "{",
-        sepBy1(",", field("element", $._type)),
-        optional(field("spread", "...")),
-        optional(","),
-        "}",
+        $._tuple_body,
       ),
+    _tuple_body: ($) =>
+      seq("{", sepBy1(",", field("element", $._type)), optional(field("spread", "...")), optional(","), "}"),
 
     // `union(enum)` / `union(MyEnum)` / `union(void)` name the tag; `extern` has none, and
     // `packed union(u8)` names its backing integer in the same place
@@ -1196,6 +1223,10 @@ module.exports = grammar({
       seq(
         "enum",
         optional(seq(":", field("underlying", $._type))),
+        $._enum_body,
+      ),
+    _enum_body: ($) =>
+      seq(
         "{",
         cfgList(choice($.enumerator, "_"), $.enumerator_cfg_group),
         repeat(choice($._member, $.member_cfg_group, $.test_statement)),
@@ -1211,10 +1242,9 @@ module.exports = grammar({
       seq(
         "interface",
         optional($.interface_requirements),
-        "{",
-        repeat($._interface_member),
-        "}",
+        $._interface_body,
       ),
+    _interface_body: ($) => seq("{", repeat($._interface_member), "}"),
 
     interface_requirements: ($) => seq(":", sepByPlus($._type)),
 
@@ -1259,7 +1289,8 @@ module.exports = grammar({
     // -------------------------------------------------------------- inline assembly
 
     asm_expression: ($) =>
-      seq("asm", optional(field("result_type", $._type)), "{", sepBy(",", $.asm_clause), optional(","), "}"),
+      seq("asm", optional(field("result_type", $._type)), $._asm_body),
+    _asm_body: ($) => seq("{", sepBy(",", $.asm_clause), optional(","), "}"),
 
     asm_clause: ($) =>
       choice(
@@ -1287,53 +1318,20 @@ module.exports = grammar({
 
     // -------------------------------------------------------------- control flow
 
-    if_expression: ($) =>
-      choice(
-        prec.right(
-          seq(
-            "if",
-            optional("comptime"),
-            "(",
-            field("condition", $._expression),
-            ")",
-            // `if (opt) |v| ... else |e| ...` unwraps an `Unwrappable` condition
-            optional(seq("|", field("payload", $.capture), "|")),
-            field("consequence", $._if_branch),
-            optional(
-              seq(
-                "else",
-                optional(seq("|", field("residual", $.capture), "|")),
-                field("alternate", $._if_branch),
-              ),
-            ),
-          ),
-        ),
-        // `if comptime a else b`: `a` under compile-time evaluation, `b` at runtime. A `(`
-        // right after `comptime` always starts a condition instead.
-        prec.right(
-          prec.dynamic(
-            -1,
-            seq(
-              "if",
-              "comptime",
-              field("consequence", $._if_branch),
-              optional(seq("else", field("alternate", $._if_branch))),
-            ),
-          ),
-        ),
-      ),
+    // An `if` as a value, `return if (c) a else b;`, whose branches are values or jumps
+    if_expression: ($) => ifRule($, $._if_value_branch),
 
-    // A branch is a statement (`if (c) { ... }`, `if (c) return x;`) or, in value position, a
-    // bare expression (`return if (c) a else b;`)
+    // An `if` as a statement, `if (c) return x;`, whose branches are statements. Kept apart from
+    // the value form so expression positions don't carry the statement grammar
+    _if_statement: ($) => ifRule($, $._if_branch),
+
     // `else if` chains nest directly rather than through an expression statement
     _if_branch: ($) =>
-      choice(
-        prec.dynamic(1, $.if_expression),
-        $._statement_body,
-        prec.dynamic(-1, $._expression),
-        // `let x = if (c) a else return .none;`, its `;` ending the `let`
-        prec.dynamic(-2, $._jump_value),
-      ),
+      choice(prec.dynamic(1, alias($._if_statement, $.if_expression)), $._statement_body),
+
+    // `let x = if (c) a else return .none;`, the jump's `;` ending the `let`. Where a statement
+    // branch also fits, as in `for (xs) {} else f();`, the statement reading wins
+    _if_value_branch: ($) => choice(prec.dynamic(-1, $._expression), prec.dynamic(-2, $._jump_value)),
 
     // `return` / `break` / `continue` used as a value (a `match` arm body) take no `;`
     _jump_value: ($) =>
@@ -1487,30 +1485,9 @@ module.exports = grammar({
         optional(seq("if", field("guard", $._expression))),
         "=>",
         // A value, so a type expression like `[]T` works as an arm, as in a type-computing match
-        field("body", choice($._value, $._jump_value, alias($._arm_if, $.if_expression))),
+        // `.a => if (c) return x,`: an arm's `if` may branch to a jump, which takes no `;` there
+        field("body", choice($._value, $._jump_value)),
       ),
-
-    // `.a => if (c) return x,`: an arm's `if` may branch to a jump, which takes no `;` there
-    _arm_if: ($) =>
-      prec.right(
-        seq(
-          "if",
-          "(",
-          field("condition", $._expression),
-          ")",
-          optional(seq("|", field("payload", $.capture), "|")),
-          field("consequence", $._arm_branch),
-          optional(
-            seq(
-              "else",
-              optional(seq("|", field("residual", $.capture), "|")),
-              field("alternate", $._arm_branch),
-            ),
-          ),
-        ),
-      ),
-    _arm_branch: ($) =>
-      choice($._jump_value, alias($._arm_if, $.if_expression), $._expression),
 
     match_expression: ($) =>
       seq(
@@ -1519,11 +1496,9 @@ module.exports = grammar({
         "(",
         field("matcher", $._expression),
         ")",
-        "{",
-        sepBy(",", $.match_arm),
-        optional(","),
-        "}",
+        $._match_arms,
       ),
+    _match_arms: ($) => seq("{", sepBy(",", $.match_arm), optional(","), "}"),
 
     capture: ($) =>
       choice(
@@ -1533,44 +1508,52 @@ module.exports = grammar({
         $.aggregate_pattern,
       ),
 
-    for_expression: ($) =>
-      prec.right(
-        seq(
-          optional("unroll"),
-          "for",
-          "(",
-          sepBy(",", $._expression),
-          optional(","),
-          ")",
-          optional(seq("|", sepBy(",", $.capture), optional(","), "|")),
-          // `for (s) |x| .await { ... }` takes each item of a stream as it comes
-          optional(field("await", seq(".", "await"))),
-          field("body", $.block),
-          // In value position the alternate is a bare expression: `blk: for (xs) |x| { ... } else v;`
-          optional(seq("else", field("alternate", $._if_branch))),
-        ),
+    // A head is a rule of its own so its states are shared by every place the statement appears,
+    // rather than copied for each thing that may follow it
+    _if_head: ($) =>
+      seq(
+        "if",
+        optional("comptime"),
+        "(",
+        field("condition", $._expression),
+        ")",
+        // `if (opt) |v| ... else |e| ...` unwraps an `Unwrappable` condition
+        optional(seq("|", field("payload", $.capture), "|")),
+      ),
+    _else_head: ($) => seq("else", optional(seq("|", field("residual", $.capture), "|"))),
+
+    _for_loop: ($) =>
+      seq(
+        optional("unroll"),
+        "for",
+        "(",
+        sepBy(",", $._expression),
+        optional(","),
+        ")",
+        optional(seq("|", sepBy(",", $.capture), optional(","), "|")),
+        // `for (s) |x| .await { ... }` takes each item of a stream as it comes
+        optional(field("await", seq(".", "await"))),
+        field("body", $.block),
+      ),
+    _while_loop: ($) =>
+      seq(
+        optional("unroll"),
+        "while",
+        "(",
+        field("condition", $._expression),
+        ")",
+        optional(seq("|", field("payload", $.capture), "|")),
+        optional(seq(":", "(", $._expression, ")")),
+        field("body", $.block),
       ),
 
-    while_expression: ($) =>
-      prec.right(
-        seq(
-          optional("unroll"),
-          "while",
-          "(",
-          field("condition", $._expression),
-          ")",
-          optional(seq("|", field("payload", $.capture), "|")),
-          optional(seq(":", "(", $._expression, ")")),
-          field("body", $.block),
-          optional(
-            seq(
-              "else",
-              optional(seq("|", field("residual", $.capture), "|")),
-              field("alternate", $._if_branch),
-            ),
-          ),
-        ),
-      ),
+    // In value position a loop's alternate is a value: `blk: for (xs) |x| { ... } else v;`
+    for_expression: ($) => forRule($, $._if_value_branch),
+    while_expression: ($) => whileRule($, $._if_value_branch),
+
+    // As a statement, a loop's alternate is a statement, like an `if`'s
+    _for_statement: ($) => forRule($, $._if_branch),
+    _while_statement: ($) => whileRule($, $._if_branch),
 
     do_while_expression: ($) =>
       seq(
@@ -1586,6 +1569,45 @@ module.exports = grammar({
     loop_expression: ($) => seq(optional("unroll"), "loop", field("body", $.block)),
   },
 });
+
+// `if (c) a else b` / `if comptime a else b`, with `branch` for each arm
+function ifRule($, branch) {
+  return choice(
+    prec.right(
+      seq(
+        $._if_head,
+        field("consequence", branch),
+        optional(seq($._else_head, field("alternate", branch))),
+      ),
+    ),
+    // `if comptime a else b`: `a` under compile-time evaluation, `b` at runtime. A `(` right after
+    // `comptime` always starts a condition instead.
+    prec.right(
+      prec.dynamic(
+        -1,
+        seq(
+          "if",
+          "comptime",
+          field("consequence", branch),
+          optional(seq("else", field("alternate", branch))),
+        ),
+      ),
+    ),
+  );
+}
+
+function forRule($, branch) {
+  return prec.right(seq($._for_loop, optional(seq("else", field("alternate", branch)))));
+}
+
+function whileRule($, branch) {
+  return prec.right(seq($._while_loop, optional(seq($._else_head, field("alternate", branch)))));
+}
+
+// `name: { ... }` or `name: <loop>`
+function labeledRule($, loop) {
+  return prec.right(seq(field("label", $.identifier), ":", field("body", choice($.block, loop))));
+}
 
 function sepBy(sep, rule) {
   return optional(seq(rule, repeat(seq(sep, rule))));
