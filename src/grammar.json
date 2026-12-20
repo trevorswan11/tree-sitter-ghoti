@@ -2921,6 +2921,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "move_expression"
+        },
+        {
+          "type": "SYMBOL",
           "name": "binary_expression"
         },
         {
@@ -3084,6 +3088,32 @@
           }
         }
       ]
+    },
+    "move_expression": {
+      "type": "PREC",
+      "value": 12,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            },
+            "named": true,
+            "value": "move_keyword"
+          },
+          {
+            "type": "FIELD",
+            "name": "operand",
+            "content": {
+              "type": "SYMBOL",
+              "name": "identifier"
+            }
+          }
+        ]
+      }
     },
     "cfg_value_call": {
       "type": "SEQ",
@@ -6433,6 +6463,15 @@
                         "value": "mut"
                       }
                     ]
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    "named": true,
+                    "value": "move_keyword"
                   }
                 ]
               }
@@ -10634,6 +10673,11 @@
       "update_expression",
       "reference_expression",
       "binary_expression"
+    ],
+    [
+      "dyn_type",
+      "move_expression",
+      "function_expression"
     ],
     [
       "parameter"

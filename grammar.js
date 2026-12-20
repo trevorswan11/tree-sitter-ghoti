@@ -65,6 +65,8 @@ module.exports = grammar({
     [$.unary_expression, $.update_expression, $.binary_expression],
     [$.update_expression, $.address_of_expression, $.binary_expression],
     [$.update_expression, $.reference_expression, $.binary_expression],
+    // `move x` and `async gen fn` both start with two names
+    [$.dyn_type, $.move_expression, $.function_expression],
     [$.parameter],
     [$.return_statement, $._return_value],
     [$.continue_statement, $._continue_value],
@@ -582,6 +584,7 @@ module.exports = grammar({
         $.dereference_expression,
         $.reference_expression,
         $.address_of_expression,
+        $.move_expression,
         $.binary_expression,
         $.assignment_expression,
         $.range_expression,
@@ -618,6 +621,11 @@ module.exports = grammar({
         ),
         prec(PREC.UNARY, seq("comptime", field("operand", $._expression))),
       ),
+
+    // `move x` takes a binding's value and leaves it undefined. `move` is a name unless a name
+    // follows it
+    move_expression: ($) =>
+      prec(PREC.UNARY, seq(alias($.identifier, $.move_keyword), field("operand", $.identifier))),
 
     // `@cfgValue(pred)` or `@cfgValue(pred, ... => val, ..., _ => fallback)`. `@cfgValue` lexes as its
     // own token, so the plain form has to be spelled out here too
@@ -1083,11 +1091,13 @@ module.exports = grammar({
         ),
       ),
 
-    // `|x, mut y, &z, &mut w, n = e|`: how a closure takes each name it lists
+    // `|x, mut y, &z, &mut w, move v, n = e|`: how a closure takes each name it lists
     closure_captures: ($) => seq("|", sepBy1(",", $.closure_capture), optional(","), "|"),
     closure_capture: ($) =>
       seq(
-        optional(field("mode", choice("mut", "&", seq("&", "mut")))),
+        optional(
+          field("mode", choice("mut", "&", seq("&", "mut"), alias($.identifier, $.move_keyword))),
+        ),
         field("name", $.identifier),
         optional(seq("=", field("value", $._capture_value))),
       ),

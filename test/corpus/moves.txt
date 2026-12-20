@@ -1,0 +1,50 @@
+================================================================================
+move takes a binding, and stays a name elsewhere
+================================================================================
+
+const f = fn(x: i32): i32 {
+    let g = fn(): i32 |move x| { return x; };
+    take(move x);
+    let move = 1;
+    return move + move(2);
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (primitive_type))
+      (primitive_type)
+      (block
+        (decl_statement
+          (identifier)
+          (function_expression
+            (primitive_type)
+            (closure_captures
+              (closure_capture
+                (move_keyword)
+                (identifier)))
+            (block
+              (return_statement
+                (identifier)))))
+        (expression_statement
+          (call_expression
+            (identifier)
+            (arguments
+              (move_expression
+                (move_keyword)
+                (identifier)))))
+        (decl_statement
+          (identifier)
+          (integer_literal))
+        (return_statement
+          (binary_expression
+            (identifier)
+            (call_expression
+              (identifier)
+              (arguments
+                (integer_literal)))))))))
