@@ -281,6 +281,8 @@ module.exports = grammar({
         optional(field("attributes", $.attribute_list)),
         "impl",
         optional($.impl_parameters),
+        // `impl !I for T {}` says `T` never implements `I`
+        optional(field("negative", "!")),
         field("type", $._type),
         optional(seq("for", field("target", $._type))),
         optional(field("where", $.where_clause)),
@@ -495,8 +497,12 @@ module.exports = grammar({
     impl_type: ($) =>
       seq("impl", choice($._bound, seq("(", sepByPlus($._bound), ")"))),
 
-    // What an `impl` or `where` bound names: an interface, `I(Name = T)` pinning associated types
-    _bound: ($) => choice($.bound_type, $._type),
+    // What an `impl` or `where` bound names: an interface, `I(Name = T)` pinning associated types,
+    // or `!I` for an interface the type never implements
+    _bound: ($) => choice($.negated_bound, $.bound_type, $._type),
+
+    negated_bound: ($) =>
+      prec(20, seq("!", field("interface", choice($.identifier, $.dot_expression)))),
 
     bound_type: ($) =>
       prec.dynamic(
@@ -1256,7 +1262,7 @@ module.exports = grammar({
       ),
     _interface_body: ($) => seq("{", repeat($._interface_member), "}"),
 
-    interface_requirements: ($) => seq(":", sepByPlus($._type)),
+    interface_requirements: ($) => seq(":", sepByPlus(choice($.negated_bound, $._type))),
 
     _interface_member: ($) =>
       choice($.interface_method, $.associated_type, $.associated_const),

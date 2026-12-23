@@ -314,3 +314,74 @@ const k = fn(x: impl Gen(i32)): void {};
               (primitive_type)))))
       (primitive_type)
       (block))))
+
+==================
+Negative impls and negated bounds
+==================
+
+impl !Send for Handle {}
+impl(T: type) !a.Clone for Guard(T) where T: Marked + !a.Send {}
+const f = fn(x: impl (Show + !Send), y: &impl !Sync): void {};
+const Quiet = interface : Base + !Loud {};
+const never = @implements(Handle, !Send);
+
+---
+
+(source_file
+  (impl_statement
+    type: (identifier)
+    target: (identifier)
+    body: (impl_body))
+  (impl_statement
+    (impl_parameters
+      (impl_parameter
+        name: (identifier)
+        type: (primitive_type)))
+    type: (dot_expression
+      object: (identifier)
+      member: (identifier))
+    target: (call_expression
+      function: (identifier)
+      arguments: (arguments
+        (identifier)))
+    where: (where_clause
+      (where_item
+        subject: (identifier)
+        interface: (identifier)
+        interface: (negated_bound
+          interface: (dot_expression
+            object: (identifier)
+            member: (identifier)))))
+    body: (impl_body))
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (impl_type
+          (identifier)
+          (negated_bound
+            interface: (identifier))))
+      (parameter
+        name: (identifier)
+        type: (reference_type
+          inner: (impl_type
+            (negated_bound
+              interface: (identifier)))))
+      return_type: (primitive_type)
+      body: (block)))
+  (decl_statement
+    name: (identifier)
+    value: (interface_expression
+      (interface_requirements
+        (identifier)
+        (negated_bound
+          interface: (identifier)))))
+  (decl_statement
+    name: (identifier)
+    value: (builtin_call_expression
+      function: (builtin_identifier)
+      (arguments
+        (identifier)
+        (unary_expression
+          operand: (identifier))))))

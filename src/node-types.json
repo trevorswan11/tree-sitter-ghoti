@@ -10297,6 +10297,16 @@
           }
         ]
       },
+      "negative": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "!",
+            "named": false
+          }
+        ]
+      },
       "target": {
         "multiple": false,
         "required": false,
@@ -10581,6 +10591,10 @@
         },
         {
           "type": "modified_type",
+          "named": true
+        },
+        {
+          "type": "negated_bound",
           "named": true
         },
         {
@@ -11727,6 +11741,10 @@
         },
         {
           "type": "modified_type",
+          "named": true
+        },
+        {
+          "type": "negated_bound",
           "named": true
         },
         {
@@ -12946,6 +12964,26 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "negated_bound",
+    "named": true,
+    "fields": {
+      "interface": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "dot_expression",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -16421,6 +16459,10 @@
           },
           {
             "type": "modified_type",
+            "named": true
+          },
+          {
+            "type": "negated_bound",
             "named": true
           },
           {
