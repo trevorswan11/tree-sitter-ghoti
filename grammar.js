@@ -1153,6 +1153,7 @@ module.exports = grammar({
       seq(
         optional(field("attributes", $.attribute_list)),
         optional("pub"),
+        optional(field("mutable", "mut")),
         field("name", $.identifier),
         ":",
         field("type", $._type),

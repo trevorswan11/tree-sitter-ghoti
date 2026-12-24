@@ -158,3 +158,41 @@ const f = fn(u: U, w: i32): i32 {
                 (continue_statement)))))
         (return_statement
           (integer_literal))))))
+
+==================
+mut fields
+==================
+
+const S = struct { mut hits: u32, pub mut seen: u8 = 0, @[align(8)] mut wide: u64, name: u8 };
+const T = struct { ^mut u8, u8 };
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (struct_expression
+      (field_declaration
+        (identifier)
+        (primitive_type))
+      (field_declaration
+        (identifier)
+        (primitive_type)
+        (integer_literal))
+      (field_declaration
+        (attribute_list
+          (attribute
+            (identifier)
+            (arguments
+              (integer_literal))))
+        (identifier)
+        (primitive_type))
+      (field_declaration
+        (identifier)
+        (primitive_type))))
+  (decl_statement
+    (identifier)
+    (tuple_type
+      (pointer_type
+        (primitive_type))
+      (primitive_type))))
