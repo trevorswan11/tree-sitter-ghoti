@@ -1,0 +1,80 @@
+================================================================================
+a builtin takes a block of code, which holds statements like any block
+================================================================================
+
+const ok = @compiles({ _ = a + b; });
+
+const f = fn(v: &auto): i32 {
+    if comptime (@compiles({
+        _ = v.show();
+    })) {
+        return v.show();
+    }
+    const found = @compileErrors({
+        let wrong: bool = v;
+        return 1;
+    },);
+    return @intCast(found.len);
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (builtin_call_expression
+      (builtin_identifier)
+      (arguments
+        (block
+          (discard_statement
+            (binary_expression
+              (identifier)
+              (identifier)))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (reference_type
+          (primitive_type)))
+      (primitive_type)
+      (block
+        (expression_statement
+          (if_expression
+            (builtin_call_expression
+              (builtin_identifier)
+              (arguments
+                (block
+                  (discard_statement
+                    (call_expression
+                      (dot_expression
+                        (identifier)
+                        (identifier))
+                      (arguments))))))
+            (expression_statement
+              (block
+                (return_statement
+                  (call_expression
+                    (dot_expression
+                      (identifier)
+                      (identifier))
+                    (arguments)))))))
+        (decl_statement
+          (identifier)
+          (builtin_call_expression
+            (builtin_identifier)
+            (arguments
+              (block
+                (decl_statement
+                  (identifier)
+                  (primitive_type)
+                  (identifier))
+                (return_statement
+                  (integer_literal))))))
+        (return_statement
+          (builtin_call_expression
+            (builtin_identifier)
+            (arguments
+              (dot_expression
+                (identifier)
+                (identifier)))))))))
