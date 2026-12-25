@@ -15,6 +15,9 @@ const PREC = {
   FIELD: 14,
 };
 
+// An interface by name, or the one a constructor makes: `Conv(i32)`
+const interfaceName = ($) => choice($.identifier, $.dot_expression, $.call_expression);
+
 module.exports = grammar({
   name: "ghoti",
 
@@ -48,7 +51,11 @@ module.exports = grammar({
     [$._field_cfg_body, $._member_cfg_body],
     [$._enumerator_cfg_body, $._member_cfg_body],
     [$.cfg_statement],
-    [$.dyn_type, $._expression],
+    [$.dyn_assoc_bindings, $.arguments, $._parameter_list],
+    [$._expression, $.parameter],
+    [$.dyn_assoc_binding, $._expression],
+    [$.dyn_assoc_bindings, $.arguments],
+    [$.dyn_type],
     [$.impl_function_type, $.bound_type, $._expression],
     [$.bound_type, $._expression],
     [$._named_type, $.function_expression],
@@ -452,17 +459,31 @@ module.exports = grammar({
         ),
       ),
 
-    // `dyn I` / `dyn mod.I` / `dyn I(Assoc = T, ...)`; wrapped as `&dyn I` / `^dyn I` via
-    // reference/pointer types since `dyn` sits where a type normally would.
+    // `dyn I` / `dyn mod.I` / `dyn I(Assoc = T, ...)` / `dyn I(T)(Assoc = U)`; wrapped as
+    // `&dyn I` / `^dyn I` via reference/pointer types since `dyn` sits where a type normally would.
     // Ahead of a `:`, `dyn I` ends a `where` item's type rather than starting a label
     dyn_type: ($) =>
       prec(
         1,
         seq(
           "dyn",
-          field("interface", choice($.identifier, $.dot_expression)),
+          field(
+            "interface",
+            choice(
+              $.identifier,
+              $.dot_expression,
+              alias($._interface_call, $.call_expression),
+            ),
+          ),
           optional($.dyn_assoc_bindings),
         ),
+      ),
+
+    // Apart from `call_expression`, since `dyn I(` may also open the bindings
+    _interface_call: ($) =>
+      seq(
+        field("function", choice($.identifier, $.dot_expression)),
+        field("arguments", $.arguments),
       ),
 
     // `dyn Fn(n: i32): R` is sugar for the erased `fn(n: i32): R`; `Fn` stays a plain identifier so
@@ -477,7 +498,9 @@ module.exports = grammar({
         field("return_type", $._type),
       ),
 
-    dyn_assoc_bindings: ($) => seq("(", sepBy(",", $.dyn_assoc_binding), optional(","), ")"),
+    // Ahead of a call whose arguments are assignments
+    dyn_assoc_bindings: ($) =>
+      prec.dynamic(2, seq("(", sepBy(",", $.dyn_assoc_binding), optional(","), ")")),
 
     dyn_assoc_binding: ($) => seq(field("name", $.identifier), "=", field("type", $._type)),
 
@@ -502,12 +525,12 @@ module.exports = grammar({
     _bound: ($) => choice($.negated_bound, $.bound_type, $._type),
 
     negated_bound: ($) =>
-      prec(20, seq("!", field("interface", choice($.identifier, $.dot_expression)))),
+      prec(20, seq("!", field("interface", interfaceName($)))),
 
     bound_type: ($) =>
       prec.dynamic(
         1,
-        seq(field("interface", choice($.identifier, $.dot_expression)), $.dyn_assoc_bindings),
+        seq(field("interface", interfaceName($)), $.dyn_assoc_bindings),
       ),
 
     // Optional `callconv(.name)` between a function header's `)` and its return type.

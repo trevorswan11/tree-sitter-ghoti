@@ -3283,6 +3283,10 @@
         "required": true,
         "types": [
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "dot_expression",
             "named": true
           },
@@ -6947,6 +6951,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          },
           {
             "type": "dot_expression",
             "named": true
@@ -12984,6 +12992,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          },
           {
             "type": "dot_expression",
             "named": true

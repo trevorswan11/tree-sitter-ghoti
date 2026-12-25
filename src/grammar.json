@@ -2305,6 +2305,15 @@
                 {
                   "type": "SYMBOL",
                   "name": "dot_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_interface_call"
+                  },
+                  "named": true,
+                  "value": "call_expression"
                 }
               ]
             }
@@ -2323,6 +2332,36 @@
           }
         ]
       }
+    },
+    "_interface_call": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "function",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "dot_expression"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "arguments",
+          "content": {
+            "type": "SYMBOL",
+            "name": "arguments"
+          }
+        }
+      ]
     },
     "dyn_function_type": {
       "type": "SEQ",
@@ -2370,62 +2409,66 @@
       ]
     },
     "dyn_assoc_bindings": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "("
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "dyn_assoc_binding"
-                },
-                {
-                  "type": "REPEAT",
-                  "content": {
-                    "type": "SEQ",
-                    "members": [
-                      {
-                        "type": "STRING",
-                        "value": ","
-                      },
-                      {
-                        "type": "SYMBOL",
-                        "name": "dyn_assoc_binding"
-                      }
-                    ]
+      "type": "PREC_DYNAMIC",
+      "value": 2,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "("
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "dyn_assoc_binding"
+                  },
+                  {
+                    "type": "REPEAT",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "dyn_assoc_binding"
+                        }
+                      ]
+                    }
                   }
-                }
-              ]
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": ","
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": ")"
-        }
-      ]
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "STRING",
+            "value": ")"
+          }
+        ]
+      }
     },
     "dyn_assoc_binding": {
       "type": "SEQ",
@@ -2593,6 +2636,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "dot_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "call_expression"
                 }
               ]
             }
@@ -2619,6 +2666,10 @@
                 {
                   "type": "SYMBOL",
                   "name": "dot_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "call_expression"
                 }
               ]
             }
@@ -10685,8 +10736,24 @@
       "cfg_statement"
     ],
     [
-      "dyn_type",
+      "dyn_assoc_bindings",
+      "arguments",
+      "_parameter_list"
+    ],
+    [
+      "_expression",
+      "parameter"
+    ],
+    [
+      "dyn_assoc_binding",
       "_expression"
+    ],
+    [
+      "dyn_assoc_bindings",
+      "arguments"
+    ],
+    [
+      "dyn_type"
     ],
     [
       "impl_function_type",

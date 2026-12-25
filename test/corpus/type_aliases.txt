@@ -112,3 +112,122 @@ const using = 3;
   (decl_statement
     name: (identifier)
     value: (integer_literal)))
+
+==================
+An interface a constructor makes, with its associated types bound
+==================
+
+const A = &dyn Conv(i32);
+const B = &dyn io.Conv(i32)(Out = u8);
+const f = fn(a: &dyn Conv(i32), b: impl Conv(i32)(Out = u8), c: impl Conv(i32)): void {};
+const g = fn(comptime T: type, x: T): void where T: Conv(i32)(Out = u8) + !Conv(u8) {};
+const h = fn(cb: &dyn Fn(n: i32): i32, d: &dyn I(Out = u8)): void {};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (reference_type
+      (dyn_type
+        (call_expression
+          (identifier)
+          (arguments
+            (primitive_type))))))
+  (decl_statement
+    (identifier)
+    (reference_type
+      (dyn_type
+        (call_expression
+          (dot_expression
+            (identifier)
+            (identifier))
+          (arguments
+            (primitive_type)))
+        (dyn_assoc_bindings
+          (dyn_assoc_binding
+            (identifier)
+            (primitive_type))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (reference_type
+          (dyn_type
+            (call_expression
+              (identifier)
+              (arguments
+                (primitive_type))))))
+      (parameter
+        (identifier)
+        (impl_type
+          (bound_type
+            (call_expression
+              (identifier)
+              (arguments
+                (primitive_type)))
+            (dyn_assoc_bindings
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type))))))
+      (parameter
+        (identifier)
+        (impl_type
+          (call_expression
+            (identifier)
+            (arguments
+              (primitive_type)))))
+      (primitive_type)
+      (block)))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (primitive_type))
+      (parameter
+        (identifier)
+        (identifier))
+      (primitive_type)
+      (where_clause
+        (where_item
+          (identifier)
+          (bound_type
+            (call_expression
+              (identifier)
+              (arguments
+                (primitive_type)))
+            (dyn_assoc_bindings
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type))))
+          (negated_bound
+            (call_expression
+              (identifier)
+              (arguments
+                (primitive_type))))))
+      (block)))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (reference_type
+          (dyn_function_type
+            (identifier)
+            (parameter
+              (identifier)
+              (primitive_type))
+            (primitive_type))))
+      (parameter
+        (identifier)
+        (reference_type
+          (dyn_type
+            (identifier)
+            (dyn_assoc_bindings
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type))))))
+      (primitive_type)
+      (block))))
