@@ -231,3 +231,29 @@ Testing and cfg attributes on an impl
               member: (identifier))))))
     type: (identifier)
     body: (impl_body)))
+
+==================
+An attribute on a parameter
+==================
+
+const keep = fn(@[escaping] f: impl Fn(): void, n: u32): void {};
+
+---
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        attributes: (attribute_list
+          (attribute
+            name: (identifier)))
+        name: (identifier)
+        type: (impl_function_type
+          name: (identifier)
+          return_type: (primitive_type)))
+      (parameter
+        name: (identifier)
+        type: (primitive_type))
+      return_type: (primitive_type)
+      body: (block))))

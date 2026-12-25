@@ -13244,6 +13244,16 @@
     "type": "parameter",
     "named": true,
     "fields": {
+      "attributes": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_list",
+            "named": true
+          }
+        ]
+      },
       "default": {
         "multiple": false,
         "required": false,

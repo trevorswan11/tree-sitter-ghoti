@@ -1068,6 +1068,7 @@ module.exports = grammar({
     // pack `rest: impl I...`, `comptime n: T`, or a defaulted `x: T = value`.
     parameter: ($) =>
       seq(
+        optional(field("attributes", $.attribute_list)),
         optional("comptime"),
         field("name", $.identifier),
         choice(
