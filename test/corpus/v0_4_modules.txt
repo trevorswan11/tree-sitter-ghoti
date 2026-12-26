@@ -1,0 +1,110 @@
+================================================================================
+pub(mod) and pub(package)
+================================================================================
+
+pub(mod) const x = 1;
+pub(package) import geo;
+const S = struct {
+    pub(mod) mut a: i32,
+    pub(package) const f = 2;
+};
+const I = interface {
+    pub(mod) const f = fn(): void;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (access_level)
+    (identifier)
+    (integer_literal))
+  (import_statement
+    (access_level)
+    (identifier))
+  (decl_statement
+    (identifier)
+    (struct_expression
+      (field_declaration
+        (access_level)
+        (identifier)
+        (primitive_type))
+      (decl_statement
+        (access_level)
+        (identifier)
+        (integer_literal))))
+  (decl_statement
+    (identifier)
+    (interface_expression
+      (interface_method
+        (access_level)
+        (identifier)
+        (primitive_type)))))
+
+================================================================================
+A moved capture the closure may change
+================================================================================
+
+const f = fn(): void |move mut tx, move rx| {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (primitive_type)
+      (closure_captures
+        (closure_capture
+          (move_keyword)
+          (identifier))
+        (closure_capture
+          (move_keyword)
+          (identifier)))
+      (block))))
+
+================================================================================
+@cfg groups in interface and impl bodies
+================================================================================
+
+const I = interface {
+    @cfg (posix) {
+        pub const f = fn(): void;
+        Handle: type;
+    } else pub const g = fn(): void;
+};
+impl I for T {
+    @cfg (posix) {
+        pub const f = fn(): void {};
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (interface_expression
+      (interface_cfg_group
+        (cfg_predicate
+          (identifier))
+        (interface_method
+          (identifier)
+          (primitive_type))
+        (associated_type
+          (identifier))
+        (interface_method
+          (identifier)
+          (primitive_type)))))
+  (impl_statement
+    (identifier)
+    (identifier)
+    (impl_body
+      (member_cfg_group
+        (cfg_predicate
+          (identifier))
+        (decl_statement
+          (identifier)
+          (function_expression
+            (primitive_type)
+            (block)))))))

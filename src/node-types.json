@@ -5710,6 +5710,10 @@
       "required": false,
       "types": [
         {
+          "type": "access_level",
+          "named": true
+        },
+        {
           "type": "export_modifier",
           "named": true
         },
@@ -8086,6 +8090,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "access_level",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -10028,6 +10042,10 @@
         {
           "type": "import_statement",
           "named": true
+        },
+        {
+          "type": "member_cfg_group",
+          "named": true
         }
       ]
     }
@@ -10706,6 +10724,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "access_level",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -11505,6 +11533,74 @@
     }
   },
   {
+    "type": "interface_cfg_group",
+    "named": true,
+    "fields": {
+      "alternate": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "associated_const",
+            "named": true
+          },
+          {
+            "type": "associated_type",
+            "named": true
+          },
+          {
+            "type": "interface_method",
+            "named": true
+          },
+          {
+            "type": "{",
+            "named": false
+          },
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      },
+      "consequence": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "associated_const",
+            "named": true
+          },
+          {
+            "type": "associated_type",
+            "named": true
+          },
+          {
+            "type": "interface_method",
+            "named": true
+          },
+          {
+            "type": "{",
+            "named": false
+          },
+          {
+            "type": "}",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "cfg_predicate",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "interface_expression",
     "named": true,
     "fields": {},
@@ -11518,6 +11614,10 @@
         },
         {
           "type": "associated_type",
+          "named": true
+        },
+        {
+          "type": "interface_cfg_group",
           "named": true
         },
         {
@@ -11674,6 +11774,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "access_level",
+          "named": true
+        },
         {
           "type": "callconv",
           "named": true
@@ -17908,6 +18012,10 @@
   {
     "type": "aapcs",
     "named": false
+  },
+  {
+    "type": "access_level",
+    "named": true
   },
   {
     "type": "align",

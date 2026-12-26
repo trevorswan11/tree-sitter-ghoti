@@ -160,9 +160,12 @@ module.exports = grammar({
         ),
       ),
 
+    // `pub`, `pub(mod)` or `pub(package)`: both levels are names anywhere else
+    _visibility: ($) => seq("pub", optional(seq("(", alias($.identifier, $.access_level), ")"))),
+
     _decl_modifier: ($) =>
       choice(
-        "pub",
+        $._visibility,
         $.extern_modifier,
         $.export_modifier,
         "threadlocal",
@@ -236,7 +239,7 @@ module.exports = grammar({
     import_statement: ($) =>
       seq(
         optional(field("attributes", $.attribute_list)),
-        optional("pub"),
+        optional($._visibility),
         "import",
         choice(
           seq(field("language", $.identifier), field("path", $.string_literal)),
@@ -337,7 +340,7 @@ module.exports = grammar({
         optional(field("pack", "...")),
       ),
 
-    impl_body: ($) => seq("{", repeat($._member), "}"),
+    impl_body: ($) => seq("{", repeat(choice($._member, $.member_cfg_group)), "}"),
 
     _statement_body: ($) => $._statement,
 
@@ -1121,12 +1124,20 @@ module.exports = grammar({
         ),
       ),
 
-    // `|x, mut y, &z, &mut w, move v, n = e|`: how a closure takes each name it lists
+    // `|x, mut y, &z, &mut w, move v, move mut u, n = e|`: how a closure takes each name it lists
     closure_captures: ($) => seq("|", sepBy1(",", $.closure_capture), optional(","), "|"),
     closure_capture: ($) =>
       seq(
         optional(
-          field("mode", choice("mut", "&", seq("&", "mut"), alias($.identifier, $.move_keyword))),
+          field(
+            "mode",
+            choice(
+              "mut",
+              "&",
+              seq("&", "mut"),
+              seq(alias($.identifier, $.move_keyword), optional("mut")),
+            ),
+          ),
         ),
         field("name", $.identifier),
         optional(seq("=", field("value", $._capture_value))),
@@ -1176,7 +1187,7 @@ module.exports = grammar({
     field_declaration: ($) =>
       seq(
         optional(field("attributes", $.attribute_list)),
-        optional("pub"),
+        optional($._visibility),
         optional(field("mutable", "mut")),
         field("name", $.identifier),
         ":",
@@ -1285,7 +1296,19 @@ module.exports = grammar({
         optional($.interface_requirements),
         $._interface_body,
       ),
-    _interface_body: ($) => seq("{", repeat($._interface_member), "}"),
+    _interface_body: ($) =>
+      seq("{", repeat(choice($._interface_member, $.interface_cfg_group)), "}"),
+
+    // `@cfg(pred) <one member or { member* }> [else @cfg(...) ...]* [else ...]?`
+    interface_cfg_group: ($) =>
+      seq(
+        $.cfg_predicate,
+        field("consequence", $._interface_cfg_body),
+        repeat(seq("else", $.cfg_predicate, field("consequence", $._interface_cfg_body))),
+        optional(seq("else", field("alternate", $._interface_cfg_body))),
+      ),
+    _interface_cfg_body: ($) =>
+      choice($._interface_member, seq("{", repeat($._interface_member), "}")),
 
     interface_requirements: ($) => seq(":", sepByPlus(choice($.negated_bound, $._type))),
 
@@ -1298,7 +1321,7 @@ module.exports = grammar({
     interface_method: ($) =>
       seq(
         optional(field("attributes", $.attribute_list)),
-        optional("pub"),
+        optional($._visibility),
         "const",
         field("name", $.identifier),
         "=",
