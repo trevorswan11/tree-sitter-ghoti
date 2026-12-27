@@ -1,0 +1,154 @@
+==================
+region lists and what names them
+==================
+
+const pick = fn<'a, 'b: 'a>(x: &'a i32, y: []'b mut u8): &'a mut Words<'b> { return x; };
+const Words = struct<'r> { rest: []'r u8 };
+const U = union<'r>(enum) { a: &'r i32 };
+impl<'r>(T: type) Show for Tokens<'r>(T) {}
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (region_parameters
+        (region_parameter
+          (region))
+        (region_parameter
+          (region)
+          (region)))
+      (parameter
+        (identifier)
+        (reference_type
+          (region)
+          (primitive_type)))
+      (parameter
+        (identifier)
+        (array_type
+          (region)
+          (modified_type
+            (primitive_type))))
+      (reference_type
+        (region)
+        (region_type
+          (identifier)
+          (region_arguments)))
+      (block
+        (return_statement
+          (identifier)))))
+  (decl_statement
+    (identifier)
+    (struct_expression
+      (region_parameters
+        (region_parameter
+          (region)))
+      (field_declaration
+        (identifier)
+        (array_type
+          (region)
+          (primitive_type)))))
+  (decl_statement
+    (identifier)
+    (union_expression
+      (region_parameters
+        (region_parameter
+          (region)))
+      (inferred_tag)
+      (field_declaration
+        (identifier)
+        (reference_type
+          (region)
+          (primitive_type)))))
+  (impl_statement
+    (region_parameters
+      (region_parameter
+        (region)))
+    (impl_parameters
+      (impl_parameter
+        (identifier)
+        (primitive_type)))
+    (identifier)
+    (call_expression
+      (region_type
+        (identifier)
+        (region_arguments))
+      (arguments
+        (identifier)))
+    (impl_body)))
+
+==================
+a region where a value may stand
+==================
+
+const o: Option(Words<'a>) = f(Option(&'a T), geo.Pair<'a, 'static>);
+const c = x < 'a';
+const r = 'r';
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (call_expression
+      (identifier)
+      (arguments
+        (region_type
+          (identifier)
+          (region_arguments))))
+    (call_expression
+      (identifier)
+      (arguments
+        (call_expression
+          (identifier)
+          (arguments
+            (reference_type
+              (region)
+              (identifier))))
+        (region_type
+          (dot_expression
+            (identifier)
+            (identifier))
+          (region_arguments)))))
+  (decl_statement
+    (identifier)
+    (binary_expression
+      (identifier)
+      (char_literal)))
+  (decl_statement
+    (identifier)
+    (char_literal)))
+
+==================
+regions among bounds
+==================
+
+const f = fn<'a>(&'a mut self, g: impl (I + 'a)): void where T: I + 'a, 'f: 'ev {};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (region_parameters
+        (region_parameter
+          (region)))
+      (self_parameter
+        (region))
+      (parameter
+        (identifier)
+        (impl_type
+          (identifier)
+          (region)))
+      (primitive_type)
+      (where_clause
+        (where_item
+          (identifier)
+          (identifier)
+          (region))
+        (where_item
+          (region)
+          (region)))
+      (block))))

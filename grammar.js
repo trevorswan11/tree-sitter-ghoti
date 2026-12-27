@@ -18,6 +18,12 @@ const PREC = {
 // An interface by name, or the one a constructor makes: `Conv(i32)`
 const interfaceName = ($) => choice($.identifier, $.dot_expression, $.call_expression);
 
+const REGION_ARGUMENTS = (() => {
+  const region = "'[A-Za-z_][A-Za-z0-9_]*";
+  const bounds = `(\\s*:\\s*${region}(\\s*\\+\\s*${region})*)?`;
+  return new RegExp(`<${region}${bounds}(\\s*,\\s*${region}${bounds})*>`);
+})();
+
 module.exports = grammar({
   name: "ghoti",
 
@@ -290,6 +296,7 @@ module.exports = grammar({
         // `@[testing]` / `@[cfg(...)]` keep or drop the whole impl
         optional(field("attributes", $.attribute_list)),
         "impl",
+        optional(field("regions", $.region_parameters)),
         optional($.impl_parameters),
         // `impl !I for T {}` says `T` never implements `I`
         optional(field("negative", "!")),
@@ -318,12 +325,14 @@ module.exports = grammar({
 
     where_item: ($) =>
       choice(
+        // `'f: 'ev`, a region of the enclosing type and what it outlives
+        seq(field("subject", $.region), ":", sepByPlus(field("outlives", $.region))),
         // `Ts...: I` bounds every element of a pack
         seq(
           field("subject", $._where_subject),
           optional(field("pack", "...")),
           ":",
-          sepByPlus(field("interface", $._bound)),
+          sepByPlus(choice(field("interface", $._bound), field("outlives", $.region))),
         ),
         prec(2, seq("(", field("condition", $._expression), ")")),
       ),
@@ -389,6 +398,7 @@ module.exports = grammar({
         // In a type position `T:` continues a `where` item, never a label
         prec.dynamic(1, $.identifier),
         $.dot_expression, // e.g. std.ArrayList, std.os.Errno
+        $.region_type, // e.g. Words<'a>
         $.call_expression, // e.g. std.ArrayList(u8)
         $.struct_expression,
         $.tuple_type,
@@ -441,7 +451,30 @@ module.exports = grammar({
       ),
     alignment: ($) => seq("align", "(", $._expression, ")"),
     reference_type: ($) =>
-      prec.right(1, seq("&", optional(seq("mut", optional("?"))), field("inner", $._type))),
+      prec.right(
+        1,
+        seq(
+          "&",
+          optional(field("region", $.region)),
+          optional(seq("mut", optional("?"))),
+          field("inner", $._type),
+        ),
+      ),
+    // `'r`, where a borrow's memory lives. `'r'` is the longer token, so it stays a character
+    region: (_) => token(/'[A-Za-z_][A-Za-z0-9_]*/),
+    // `<'a, 'b: 'a + 'c>` after `fn`, `struct`, `union` or `impl`
+    region_parameters: ($) => seq("<", sepBy1(",", $.region_parameter), ">"),
+    region_parameter: ($) =>
+      seq(field("name", $.region), optional(seq(":", sepByPlus(field("outlives", $.region))))),
+    // `<'a, 'b>` after a type's name, or a list after `Fn`. One token, so that no other `<` has to
+    // be told from it
+    region_arguments: (_) => token(REGION_ARGUMENTS),
+    // `Words<'a>` / `geo.Words<'a>`
+    region_type: ($) =>
+      prec(
+        PREC.FIELD,
+        seq(field("name", choice($.identifier, $.dot_expression)), field("regions", $.region_arguments)),
+      ),
     // `[]T` and `[:0]T` are slices, whose elements may be `mut`; `[N]T` is an array, whose aren't
     array_type: ($) =>
       choice(
@@ -449,6 +482,7 @@ module.exports = grammar({
           "[",
           optional(":0"),
           "]",
+          optional(field("region", $.region)),
           optional(field("alignment", $.alignment)),
           field("inner", $._type),
         ),
@@ -495,6 +529,7 @@ module.exports = grammar({
       seq(
         "dyn",
         field("name", $.identifier),
+        optional(field("regions", $.region_arguments)),
         $._parameter_list,
         optional($.callconv),
         ":",
@@ -513,6 +548,7 @@ module.exports = grammar({
       seq(
         "impl",
         field("name", $.identifier),
+        optional(field("regions", $.region_arguments)),
         $._parameter_list,
         optional($.callconv),
         ":",
@@ -521,7 +557,7 @@ module.exports = grammar({
 
     // `impl I` / `impl (A + B)` in a parameter or return type
     impl_type: ($) =>
-      seq("impl", choice($._bound, seq("(", sepByPlus($._bound), ")"))),
+      seq("impl", choice($._bound, seq("(", sepByPlus(choice($._bound, $.region)), ")"))),
 
     // What an `impl` or `where` bound names: an interface, `I(Name = T)` pinning associated types,
     // or `!I` for an interface the type never implements
@@ -548,6 +584,7 @@ module.exports = grammar({
       seq(
         optional("extern"),
         "fn",
+        optional(field("regions", $.region_parameters)),
         $._function_type_parameters,
         optional($.callconv),
         ":",
@@ -608,6 +645,7 @@ module.exports = grammar({
         $.call_expression,
         $.index_expression,
         $.dot_expression,
+        $.region_type,
         $.implicit_access_expression,
         $.initializer_expression,
         $.array_expression,
@@ -931,7 +969,15 @@ module.exports = grammar({
 
     dereference_expression: ($) => prec(PREC.UNARY, seq("*", field("operand", $._expression))),
     reference_expression: ($) =>
-      prec(PREC.UNARY, seq("&", optional(seq("mut", optional("?"))), field("operand", $._expression))),
+      prec(
+        PREC.UNARY,
+        seq(
+          "&",
+          optional(field("region", $.region)),
+          optional(seq("mut", optional("?"))),
+          field("operand", $._expression),
+        ),
+      ),
     address_of_expression: ($) =>
       prec(PREC.UNARY, seq("^", optional(seq("mut", optional("?"))), field("operand", $._expression))),
 
@@ -1063,7 +1109,7 @@ module.exports = grammar({
     // `self`, `&mut self`, ... or with its type spelled out: `self: ^mut Rng`
     self_parameter: ($) =>
       choice(
-        seq(optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("^", "mut", optional("?")))), choice("self", "this")),
+        seq(optional(choice("mut", "&", "^", seq("&", "mut", optional("?")), seq("&", field("region", $.region), optional(seq("mut", optional("?")))), seq("^", "mut", optional("?")))), choice("self", "this")),
         seq(choice("self", "this"), ":", field("type", $._type)),
       ),
 
@@ -1117,6 +1163,7 @@ module.exports = grammar({
             optional(field("kind", alias($.identifier, $.function_kind))),
           )),
           "fn",
+          optional(field("regions", $.region_parameters)),
           $._fn_header,
           optional(field("where", $.where_clause)),
           optional(field("captures", $.closure_captures)),
@@ -1230,6 +1277,7 @@ module.exports = grammar({
       seq(
         optional($._aggregate_modifiers),
         "struct",
+        optional(field("regions", $.region_parameters)),
         optional(seq("(", field("backing", $._type), ")")),
         $._struct_body,
       ),
@@ -1240,6 +1288,7 @@ module.exports = grammar({
       seq(
         optional($._aggregate_modifiers),
         "struct",
+        optional(field("regions", $.region_parameters)),
         $._tuple_body,
       ),
     _tuple_body: ($) =>
@@ -1251,6 +1300,7 @@ module.exports = grammar({
       seq(
         optional($._aggregate_modifiers),
         "union",
+        optional(field("regions", $.region_parameters)),
         optional(seq("(", field("tag", choice(alias("enum", $.inferred_tag), $._type)), ")")),
         $._struct_body,
       ),
@@ -1330,6 +1380,7 @@ module.exports = grammar({
           optional(field("kind", alias($.identifier, $.function_kind))),
         )),
         "fn",
+        optional(field("regions", $.region_parameters)),
         $._fn_header,
         optional(field("body", $.block)),
         ";",
