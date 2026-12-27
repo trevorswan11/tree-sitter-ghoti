@@ -152,3 +152,44 @@ const f = fn<'a>(&'a mut self, g: impl (I + 'a)): void where T: I + 'a, 'f: 'ev 
           (region)
           (region)))
       (block))))
+
+==================
+regions of a callable's own
+==================
+
+const f = fn(g: impl Fn<'a>(x: &'a T): &'a U, h: dyn Fn<'a, 'b: 'a>(x: &'b T): &'a U): void {};
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (function_expression
+      (parameter
+        (identifier)
+        (impl_function_type
+          (identifier)
+          (region_arguments)
+          (parameter
+            (identifier)
+            (reference_type
+              (region)
+              (identifier)))
+          (reference_type
+            (region)
+            (identifier))))
+      (parameter
+        (identifier)
+        (dyn_function_type
+          (identifier)
+          (region_arguments)
+          (parameter
+            (identifier)
+            (reference_type
+              (region)
+              (identifier)))
+          (reference_type
+            (region)
+            (identifier))))
+      (primitive_type)
+      (block))))

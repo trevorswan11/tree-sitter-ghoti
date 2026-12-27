@@ -94,6 +94,9 @@ module.exports = grammar({
     [$.labeled_expression, $._labeled_statement_loop],
     [$.while_expression, $._while_statement],
     [$._expression, $._compared_path],
+    // `impl Fn<'a>(` may name a type whose regions a call follows
+    [$.region_type, $.impl_function_type],
+    [$.region_type, $.dyn_function_type],
     [$._expression, $._compared_array_type],
     [$._named_type, $._expression, $._compared_array_type],
     [$._expression, $._compared_array_type, $._compared_path],
@@ -471,10 +474,7 @@ module.exports = grammar({
     region_arguments: (_) => token(REGION_ARGUMENTS),
     // `Words<'a>` / `geo.Words<'a>`
     region_type: ($) =>
-      prec(
-        PREC.FIELD,
-        seq(field("name", choice($.identifier, $.dot_expression)), field("regions", $.region_arguments)),
-      ),
+      seq(field("name", choice($.identifier, $.dot_expression)), field("regions", $.region_arguments)),
     // `[]T` and `[:0]T` are slices, whose elements may be `mut`; `[N]T` is an array, whose aren't
     array_type: ($) =>
       choice(

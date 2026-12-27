@@ -2447,38 +2447,34 @@
       }
     },
     "region_type": {
-      "type": "PREC",
-      "value": 14,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "name",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "identifier"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "dot_expression"
-                }
-              ]
-            }
-          },
-          {
-            "type": "FIELD",
-            "name": "regions",
-            "content": {
-              "type": "SYMBOL",
-              "name": "region_arguments"
-            }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "dot_expression"
+              }
+            ]
           }
-        ]
-      }
+        },
+        {
+          "type": "FIELD",
+          "name": "regions",
+          "content": {
+            "type": "SYMBOL",
+            "name": "region_arguments"
+          }
+        }
+      ]
     },
     "array_type": {
       "type": "CHOICE",
@@ -11559,6 +11555,14 @@
     [
       "_expression",
       "_compared_path"
+    ],
+    [
+      "region_type",
+      "impl_function_type"
+    ],
+    [
+      "region_type",
+      "dyn_function_type"
     ],
     [
       "_expression",
