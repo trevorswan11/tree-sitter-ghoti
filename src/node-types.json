@@ -7015,6 +7015,16 @@
           }
         ]
       },
+      "region": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "region",
+            "named": true
+          }
+        ]
+      },
       "regions": {
         "multiple": false,
         "required": false,
@@ -7157,6 +7167,16 @@
           },
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "region": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "region",
             "named": true
           }
         ]

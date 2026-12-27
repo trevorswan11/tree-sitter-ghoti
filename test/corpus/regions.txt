@@ -193,3 +193,82 @@ const f = fn(g: impl Fn<'a>(x: &'a T): &'a U, h: dyn Fn<'a, 'b: 'a>(x: &'b T): &
             (identifier))))
       (primitive_type)
       (block))))
+
+==================
+what a dyn type borrows from
+==================
+
+const H = struct<'r> { run: dyn (Fn(n: i32): i32 + 'r), w: &'r mut dyn (geo.I + 'static) };
+const f = fn<'a, 's>(it: &'a dyn (I(u8)(Item = i32) + 's), g: &dyn (Fn<'b>(x: &'b T): void + 'a)): void {};
+const F = dyn (Fn(): void + 'static);
+
+---
+
+(source_file
+  (decl_statement
+    (identifier)
+    (struct_expression
+      (region_parameters
+        (region_parameter
+          (region)))
+      (field_declaration
+        (identifier)
+        (dyn_function_type
+          (identifier)
+          (parameter
+            (identifier)
+            (primitive_type))
+          (primitive_type)
+          (region)))
+      (field_declaration
+        (identifier)
+        (reference_type
+          (region)
+          (dyn_type
+            (dot_expression
+              (identifier)
+              (identifier))
+            (region))))))
+  (decl_statement
+    (identifier)
+    (function_expression
+      (region_parameters
+        (region_parameter
+          (region))
+        (region_parameter
+          (region)))
+      (parameter
+        (identifier)
+        (reference_type
+          (region)
+          (dyn_type
+            (call_expression
+              (identifier)
+              (arguments
+                (primitive_type)))
+            (dyn_assoc_bindings
+              (dyn_assoc_binding
+                (identifier)
+                (primitive_type)))
+            (region))))
+      (parameter
+        (identifier)
+        (reference_type
+          (dyn_function_type
+            (identifier)
+            (region_arguments)
+            (parameter
+              (identifier)
+              (reference_type
+                (region)
+                (identifier)))
+            (primitive_type)
+            (region))))
+      (primitive_type)
+      (block)))
+  (decl_statement
+    (identifier)
+    (dyn_function_type
+      (identifier)
+      (primitive_type)
+      (region))))

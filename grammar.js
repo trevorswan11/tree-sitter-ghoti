@@ -24,6 +24,11 @@ const REGION_ARGUMENTS = (() => {
   return new RegExp(`<${region}${bounds}(\\s*,\\s*${region}${bounds})*>`);
 })();
 
+// What a `dyn` names, bare or as `(I + 'r)` with the region it borrows from
+function orBorrowing($, ...rules) {
+  return choice(seq(...rules), seq("(", ...rules, "+", field("region", $.region), ")"));
+}
+
 module.exports = grammar({
   name: "ghoti",
 
@@ -524,21 +529,25 @@ module.exports = grammar({
 
     // `dyn I` / `dyn mod.I` / `dyn I(Assoc = T, ...)` / `dyn I(T)(Assoc = U)`; wrapped as
     // `&dyn I` / `^dyn I` via reference/pointer types since `dyn` sits where a type normally would.
+    // `dyn (I + 'r)` says what the object holds borrows from.
     // Ahead of a `:`, `dyn I` ends a `where` item's type rather than starting a label
     dyn_type: ($) =>
       prec(
         1,
         seq(
           "dyn",
-          field(
-            "interface",
-            choice(
-              $.identifier,
-              $.dot_expression,
-              alias($._interface_call, $.call_expression),
+          orBorrowing(
+            $,
+            field(
+              "interface",
+              choice(
+                $.identifier,
+                $.dot_expression,
+                alias($._interface_call, $.call_expression),
+              ),
             ),
+            optional($.dyn_assoc_bindings),
           ),
-          optional($.dyn_assoc_bindings),
         ),
       ),
 
@@ -554,12 +563,15 @@ module.exports = grammar({
     dyn_function_type: ($) =>
       seq(
         "dyn",
-        field("name", $.identifier),
-        optional(field("regions", $.region_arguments)),
-        $._parameter_list,
-        optional($.callconv),
-        ":",
-        field("return_type", $._type),
+        orBorrowing(
+          $,
+          field("name", $.identifier),
+          optional(field("regions", $.region_arguments)),
+          $._parameter_list,
+          optional($.callconv),
+          ":",
+          field("return_type", $._type),
+        ),
       ),
 
     // Ahead of a call whose arguments are assignments
