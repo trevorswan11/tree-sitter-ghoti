@@ -241,3 +241,140 @@ const f = fn(s: bool): i32 {
               (integer_literal))))
         (return_statement
           (identifier))))))
+
+================================================================================
+A where clause on an interface's method
+================================================================================
+
+const E = interface {
+    const a = fn(x: auto): T where @TypeOf(x): A + B;
+    @cfg(X) { pub const b = fn(): T where T: A {}; }
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (interface_expression
+      (interface_method
+        (identifier)
+        (parameter
+          (identifier)
+          (primitive_type))
+        (identifier)
+        (where_clause
+          (where_item
+            (builtin_call_expression
+              (builtin_identifier)
+              (arguments
+                (identifier)))
+            (identifier)
+            (identifier))))
+      (interface_cfg_group
+        (cfg_predicate
+          (identifier))
+        (interface_method
+          (identifier)
+          (identifier)
+          (where_clause
+            (where_item
+              (identifier)
+              (identifier)))
+          (block))))))
+
+================================================================================
+Types with no expression spelling where a value may stand
+================================================================================
+
+const A = if (W) [:0]mut T else ^mut []mut T;
+const B = [_]type{ P, [2]u8, &[]u8, []u8 };
+const C = .{ .T = []u8 };
+const D = .{ []u8, x };
+const F = ([]u8);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (if_expression
+      (identifier)
+      (array_type
+        (modified_type
+          (identifier)))
+      (pointer_type
+        (array_type
+          (modified_type
+            (identifier))))))
+  (decl_statement
+    (identifier)
+    (array_expression
+      (array_type
+        (identifier)
+        (primitive_type))
+      (identifier)
+      (array_type
+        (integer_literal)
+        (primitive_type))
+      (reference_type
+        (array_type
+          (primitive_type)))
+      (array_type
+        (primitive_type))))
+  (decl_statement
+    (identifier)
+    (initializer_expression
+      (field_initializer
+        (identifier)
+        (array_type
+          (primitive_type)))))
+  (decl_statement
+    (identifier)
+    (initializer_expression
+      (array_type
+        (primitive_type))
+      (identifier)))
+  (decl_statement
+    (identifier)
+    (parenthesized_expression
+      (array_type
+        (primitive_type)))))
+
+================================================================================
+A borrow where a type may stand is still an expression
+================================================================================
+
+const A = if (c) &mut s.r else &mut s.w;
+const B = .{ .at = ^mut n };
+const C = .{ &n, ^n };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    (identifier)
+    (if_expression
+      (identifier)
+      (reference_expression
+        (dot_expression
+          (identifier)
+          (identifier)))
+      (reference_expression
+        (dot_expression
+          (identifier)
+          (identifier)))))
+  (decl_statement
+    (identifier)
+    (initializer_expression
+      (field_initializer
+        (identifier)
+        (address_of_expression
+          (identifier)))))
+  (decl_statement
+    (identifier)
+    (initializer_expression
+      (reference_expression
+        (identifier))
+      (address_of_expression
+        (identifier)))))

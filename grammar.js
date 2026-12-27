@@ -114,6 +114,8 @@ module.exports = grammar({
     [$._decl_head, $._expression],
     [$.block, $._asm_body],
     [$._initializer_body, $.aggregate_pattern],
+    [$._spelled_type, $._named_type],
+    [$._spelled_type, $.array_expression],
   ],
 
   rules: {
@@ -241,6 +243,30 @@ module.exports = grammar({
         $.dyn_function_type,
         // A bodyless `fn(...): R` is a function type, which is a value as well
         $.function_type,
+      ),
+
+    // A type no expression spells, so a value may stand beside it: `[]u8`, `^[]u8`, `&dyn I`.
+    // `&x` and `^i32` read as expressions already
+    _spelled_type: ($) =>
+      choice(
+        $.array_type,
+        alias($._spelled_pointer, $.pointer_type),
+        alias($._spelled_reference, $.reference_type),
+        $.dyn_type,
+        $.dyn_function_type,
+        $.function_type,
+      ),
+    _spelled_pointer: ($) =>
+      prec.right(1, seq("^", optional(seq("mut", optional("?"))), field("inner", $._spelled_type))),
+    _spelled_reference: ($) =>
+      prec.right(
+        1,
+        seq(
+          "&",
+          optional(field("region", $.region)),
+          optional(seq("mut", optional("?"))),
+          field("inner", $._spelled_type),
+        ),
       ),
 
     // `import c "header.h" as name;` reads a C header, the word before the file naming its language.
@@ -732,7 +758,7 @@ module.exports = grammar({
         ),
       ),
 
-    parenthesized_expression: ($) => seq("(", $._expression, ")"),
+    parenthesized_expression: ($) => seq("(", choice($._expression, $._spelled_type), ")"),
 
     underscore: (_) => "_",
     boolean_literal: (_) => choice("true", "false"),
@@ -946,16 +972,20 @@ module.exports = grammar({
 
     // Named `.field = value`, positional `value` (array-style / `Alias{ a, b, c }`), or a spread
     // `value...` listing each value of a pack or tuple.
-    _initializer_item: ($) => choice($.field_initializer, $._expression, $.pack_expansion),
+    _initializer_item: ($) => choice($.field_initializer, $._expression, $._spelled_type, $.pack_expansion),
 
     // Precedence above PREC.FIELD so `.name =` shifts into a field initializer instead of
     // reducing `.name` as a standalone implicit_access_expression first.
     field_initializer: ($) =>
-      prec(PREC.FIELD + 1, seq(".", field("name", $._member_name), "=", field("value", $._expression))),
+      prec(
+        PREC.FIELD + 1,
+        seq(".", field("name", $._member_name), "=", field("value", choice($._expression, $._spelled_type))),
+      ),
 
     array_expression: ($) =>
       seq(field("array_type", $.array_type), $._array_elements),
-    _array_elements: ($) => seq("{", sepBy(",", $._expression), optional(","), "}"),
+    _array_elements: ($) =>
+      seq("{", sepBy(",", choice($._expression, $._spelled_type)), optional(","), "}"),
 
     unary_expression: ($) =>
       prec(PREC.UNARY, seq(field("operator", choice("!", "~", "-", "-%", "+")), field("operand", $._expression))),
@@ -1382,6 +1412,7 @@ module.exports = grammar({
         "fn",
         optional(field("regions", $.region_parameters)),
         $._fn_header,
+        optional(field("where", $.where_clause)),
         optional(field("body", $.block)),
         ";",
       ),
@@ -1446,7 +1477,8 @@ module.exports = grammar({
 
     // `let x = if (c) a else return .none;`, the jump's `;` ending the `let`. Where a statement
     // branch also fits, as in `for (xs) {} else f();`, the statement reading wins
-    _if_value_branch: ($) => choice(prec.dynamic(-1, $._expression), prec.dynamic(-2, $._jump_value)),
+    _if_value_branch: ($) =>
+      choice(prec.dynamic(-1, $._expression), prec.dynamic(-1, $._spelled_type), prec.dynamic(-2, $._jump_value)),
 
     // `return` / `break` / `continue` used as a value (a `match` arm body) take no `;`
     _jump_value: ($) =>
