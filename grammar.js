@@ -50,6 +50,8 @@ module.exports = grammar({
     // In a type position `T:` continues a `where` item, never a label; kept dynamic so `T.x`/`T(x)` stay reachable
     [$._named_type, $.labeled_expression],
     [$._type_if_branch, $._expression],
+    [$._type_if_head, $.if_expression],
+    [$._type_if_head, $.if_expression, $._if_head],
     [$._type, $._expression],
     [$._array_element, $._expression],
     [$.expression_statement, $._if_branch],
@@ -464,7 +466,12 @@ module.exports = grammar({
           optional(seq("else", field("alternate", $._type_if_branch))),
         ),
       ),
-    _type_if_head: ($) => seq("if", optional("comptime"), "(", field("condition", $._expression), ")"),
+    // As in an expression, a `(` right after `if comptime` always starts a condition
+    _type_if_head: ($) =>
+      choice(
+        seq("if", optional("comptime"), "(", field("condition", $._expression), ")"),
+        prec.dynamic(-1, seq("if", optional("!"), "comptime")),
+      ),
 
     // Recursive so `mut volatile T` is just two nested modified_types
     // `mut? T` (as in `[]mut? T`) takes the enclosing function's `mut?` mutability
@@ -1247,6 +1254,7 @@ module.exports = grammar({
         $.initializer_expression,
         $.array_expression,
         $.parenthesized_expression,
+        $.move_expression, // e.g. `|t = move task|`
         alias($._capture_binary, $.binary_expression),
       ),
     _capture_binary: ($) =>

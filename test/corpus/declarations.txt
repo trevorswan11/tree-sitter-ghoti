@@ -239,3 +239,74 @@ const f = fn(): i32 {
           (if_expression
             consequence: (integer_literal)
             alternate: (integer_literal)))))))
+
+================================================================================
+if comptime and if !comptime between types
+================================================================================
+
+const f = fn(a: if !comptime i32 else u8, b: if comptime (W) i32 else u8): if comptime i32 else u8 {};
+const S = struct { a: ^if !comptime i32 else u8 };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      (parameter
+        name: (identifier)
+        type: (if_expression
+          consequence: (primitive_type)
+          alternate: (primitive_type)))
+      (parameter
+        name: (identifier)
+        type: (if_expression
+          condition: (identifier)
+          consequence: (primitive_type)
+          alternate: (primitive_type)))
+      return_type: (if_expression
+        consequence: (primitive_type)
+        alternate: (primitive_type))
+      body: (block)))
+  (decl_statement
+    name: (identifier)
+    value: (struct_expression
+      (field_declaration
+        name: (identifier)
+        type: (pointer_type
+          inner: (if_expression
+            consequence: (primitive_type)
+            alternate: (primitive_type)))))))
+
+================================================================================
+a capture that moves a value in under a new name
+================================================================================
+
+const f = fn(): void { let g = fn(): i32 |mut mine = move given, n = a + 1| { return 1; }; };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      return_type: (primitive_type)
+      body: (block
+        (decl_statement
+          name: (identifier)
+          value: (function_expression
+            return_type: (primitive_type)
+            captures: (closure_captures
+              (closure_capture
+                name: (identifier)
+                value: (move_expression
+                  (move_keyword)
+                  operand: (identifier)))
+              (closure_capture
+                name: (identifier)
+                value: (binary_expression
+                  left: (identifier)
+                  right: (integer_literal))))
+            body: (block
+              (return_statement
+                (integer_literal)))))))))
