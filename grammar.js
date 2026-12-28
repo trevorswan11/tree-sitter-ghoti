@@ -1729,7 +1729,7 @@ module.exports = grammar({
   },
 });
 
-// `if (c) a else b` / `if comptime a else b`, with `branch` for each arm
+// `if (c) a else b` / `if comptime a else b` / `if !comptime a else b`, with `branch` for each arm
 function ifRule($, branch) {
   return choice(
     prec.right(
@@ -1739,13 +1739,14 @@ function ifRule($, branch) {
         optional(seq($._else_head, field("alternate", branch))),
       ),
     ),
-    // `if comptime a else b`: `a` under compile-time evaluation, `b` at runtime. A `(` right after
-    // `comptime` always starts a condition instead.
+    // `if comptime a else b`: `a` under compile-time evaluation, `b` at runtime, and the other way
+    // round for `if !comptime`. A `(` right after `comptime` always starts a condition instead.
     prec.right(
       prec.dynamic(
         -1,
         seq(
           "if",
+          optional("!"),
           "comptime",
           field("consequence", branch),
           optional(seq("else", field("alternate", branch))),

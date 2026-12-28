@@ -209,3 +209,33 @@ extern("c", "abs") const c_abs: fn(x: c_int): c_long;
         name: (identifier)
         type: (primitive_type))
       return_type: (primitive_type))))
+
+================================================================================
+if !comptime
+================================================================================
+
+const f = fn(): i32 {
+    if !comptime { check(); }
+    return if !comptime 1 else 2;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (decl_statement
+    name: (identifier)
+    value: (function_expression
+      return_type: (primitive_type)
+      body: (block
+        (expression_statement
+          (if_expression
+            consequence: (expression_statement
+              (block
+                (expression_statement
+                  (call_expression
+                    function: (identifier)
+                    arguments: (arguments)))))))
+        (return_statement
+          (if_expression
+            consequence: (integer_literal)
+            alternate: (integer_literal)))))))
