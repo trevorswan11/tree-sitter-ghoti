@@ -1103,12 +1103,25 @@
                   "value": "as"
                 },
                 {
-                  "type": "FIELD",
-                  "name": "alias",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "identifier"
-                  }
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "alias",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "names",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "aggregate_pattern"
+                      }
+                    }
+                  ]
                 }
               ]
             },

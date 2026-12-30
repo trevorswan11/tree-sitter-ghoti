@@ -11090,6 +11090,16 @@
           }
         ]
       },
+      "names": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "aggregate_pattern",
+            "named": true
+          }
+        ]
+      },
       "path": {
         "multiple": false,
         "required": true,

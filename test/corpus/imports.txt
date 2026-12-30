@@ -24,3 +24,32 @@ pub import "io.gh" as io;
   (import_statement
     path: (string_literal)
     alias: (identifier)))
+
+================================================================================
+An import that takes names out of its module
+================================================================================
+
+import std as .{ .|Option|, .mem = .{ .|Allocator| } };
+pub import "clone.gh" as .{ .clone_item = |cloned| };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (identifier)
+    (aggregate_pattern
+      (field_shorthand_pattern
+        (identifier))
+      (field_pattern
+        (identifier)
+        (aggregate_pattern
+          (field_shorthand_pattern
+            (identifier))))))
+  (import_statement
+    (string_literal)
+    (aggregate_pattern
+      (field_pattern
+        (identifier)
+        (capture_pattern
+          (capture
+            (identifier)))))))

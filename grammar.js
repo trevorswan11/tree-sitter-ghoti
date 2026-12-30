@@ -276,6 +276,7 @@ module.exports = grammar({
         ),
       ),
 
+    // `import std as .{ .|Option| };` takes names out of a module, and gives the module none.
     // `import c "header.h" as name;` reads a C header, the word before the file naming its language.
     // `@[link("name")]` before it names the library the header's declarations are linked from
     import_statement: ($) =>
@@ -287,7 +288,9 @@ module.exports = grammar({
           seq(field("language", $.identifier), field("path", $.string_literal)),
           field("path", choice($.string_literal, $.identifier)),
         ),
-        optional(seq("as", field("alias", $.identifier))),
+        optional(
+          seq("as", choice(field("alias", $.identifier), field("names", $.aggregate_pattern))),
+        ),
         ";",
       ),
 
